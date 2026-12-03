@@ -22,6 +22,7 @@ with a DB9 plug. It is driven **from a web page** through Web Serial (Chrome or 
 | MSX mouse | tested on real hardware |
 | Mega Drive (3 and 6 buttons), Master System pads | simulated only |
 | 5-button joystick ([crystalct's project](https://github.com/crystalct/5plusbuttonsJoystick/)) | simulated only |
+| Acorn Archimedes mouse, with an adapter | simulated only |
 | Apple mouse (Mac 128K/512K/Plus, IIc, IIe), with an adapter | simulated only |
 | PS/2 PC mouse (wheel too), with an adapter | new in 1.5, simulated only |
 | Serial PC mouse (Microsoft, Logitech, Mouse Systems), with an adapter | new in 1.5, simulated only; made for 6-15 V, the tester gives 5 |
@@ -53,6 +54,7 @@ The 1351 also needs **1 nF** from DB9 pin 9 to GND and from pin 5 to GND.
 
 | Mouse | Adapter (mouse pin → tester DB9 pin) |
 |---|---|
+| Acorn Archimedes (9-pin mini-DIN) | 1→4, 5→2, 7→1, 9→3, 2→6, 3→5, 8→9, 6→7, 4→8 |
 | Apple M0100 / IIc / IIe | 2→7, 3→8, 5→1, 4→2, 9→3, 8→4, 7→6 |
 | PS/2 (mini-DIN 6) | 4 (+5 V)→7, 3 (GND)→8, 5 (CLOCK)→3, 1 (DATA)→4 |
 | Serial (DB9) | 7 and 4 (RTS, DTR)→7, 5 and 3 (GND, TXD)→8, 2 (RXD)→6. Do not plug it in directly |

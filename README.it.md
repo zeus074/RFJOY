@@ -22,6 +22,7 @@ Si usa **da una pagina web** con Web Serial (Chrome o Edge sul computer): niente
 | Mouse MSX | provato sul vero |
 | Pad Mega Drive (3 e 6 tasti) e Master System | solo simulati |
 | Joystick a 5 pulsanti ([progetto di crystalct](https://github.com/crystalct/5plusbuttonsJoystick/)) | solo simulato |
+| Mouse Acorn Archimedes, con adattatore | solo simulato |
 | Mouse Apple (Mac 128K/512K/Plus, IIc, IIe), con adattatore | solo simulato |
 | Mouse PC PS/2 (anche rotella), con adattatore | novità della 1.5, solo simulato |
 | Mouse PC seriale (Microsoft, Logitech, Mouse Systems), con adattatore | novità della 1.5, solo simulato; è fatto per 6-15 V, il tester ne dà 5 |
@@ -53,6 +54,7 @@ Per il 1351 servono anche **1 nF** tra il piedino 9 del DB9 e GND e tra il piedi
 
 | Mouse | Adattatore (piedino del mouse → piedino DB9 del tester) |
 |---|---|
+| Acorn Archimedes (mini-DIN 9) | 1→4, 5→2, 7→1, 9→3, 2→6, 3→5, 8→9, 6→7, 4→8 |
 | Apple M0100 / IIc / IIe | 2→7, 3→8, 5→1, 4→2, 9→3, 8→4, 7→6 |
 | PS/2 (mini-DIN 6) | 4 (+5 V)→7, 3 (GND)→8, 5 (CLOCK)→3, 1 (DATA)→4 |
 | Seriale (DB9) | 7 e 4 (RTS, DTR)→7, 5 e 3 (GND, TXD)→8, 2 (RXD)→6. Non infilarlo direttamente |
