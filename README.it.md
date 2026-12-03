@@ -10,6 +10,10 @@ Si usa **da una pagina web** con Web Serial (Chrome o Edge sul computer): niente
 <p align="center"><img src="docs/images/tester-page.png" width="820" alt="La pagina del tester con un mouse Amiga"></p>
 <p align="center"><sub>La pagina con un mouse Amiga simulato.</sub></p>
 
+## Joystick USB per il PC (firmware 1.6)
+
+Quando la pagina non è collegata la scheda è un joystick USB (HID) per emulatori e giochi; quando la pagina si collega è il tester. Di base legge i joystick a contatti con il comune sul piedino 8, senza +5 V. Gli altri tipi (MSX, Mega Drive, Vectrex, paddle, mouse...) si salvano dalla pagina e restano nella EEPROM. **Non ancora provato su una scheda vera.**
+
 ## Cosa prova
 
 | Dispositivo | Stato |
@@ -81,7 +85,7 @@ R14 (10 Ω): meglio una 1206 da 0,5 W.
 
 ## Installare il firmware
 
-Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.5.hex`](hex) con un programma AVR109,
+Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.6.hex`](hex) con un programma AVR109,
 o apri [`firmware/rfjoy`](firmware/rfjoy) nell'IDE di Arduino (scheda *Arduino Leonardo*).
 
 ## Protocollo

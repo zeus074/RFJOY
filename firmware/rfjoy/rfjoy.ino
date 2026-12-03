@@ -5,13 +5,14 @@
  * Wiring: each pin of a male DE-9 goes to the Pro Micro through its own resistor (470 Ohm to 1 kOhm).
  * Nothing on the DE-9 is tied to +5 V or GND directly: the firmware creates "common", "ground" and
  * "+5 V" by driving pins through their resistors, so a wrong or shorted joystick only ever sees a
- * few milliamps. While the page is not connected (DTR low) every pin is a plain input (high impedance).
+ * few milliamps. While the page is not connected (DTR low) the board is a USB joystick / mouse for the PC
+ * (1.6): it uses the configuration saved by the page, or the default one (no +5 V).
  *
  *   DE-9 pin:      1   2   3   4   5    6    7    8    9
  *   Pro Micro pin: 4   6   8   9   A0   A1   10   A2   A3     (all of them can be read by the ADC)
  *
  * Protocol (USB serial, text lines, hex numbers; masks have bit 0 = DE-9 pin 1 ... bit 8 = pin 9):
- *   I                          -> "RFJOY 1.5"
+ *   I                          -> "RFJOY 1.6"
  *   P pw pu                    -> SID mode (1.3), for the C64 1351 mouse. Like the C64's SID, every ~520 us
  *                                 (512 cycles of a PAL C64) the POT lines (DE-9 pins 9 and 5) are pulled low for
  *                                 ~260 us, then released, and the time until each line goes high is measured (in
@@ -31,6 +32,13 @@
  *   U pw                       -> serial PC mouse (1.5), mouse output on DE-9 pin 6 (adapter needed), 1200 baud, RS-232 polarity
  *                                 (high = space). Streams every 10 ms "U st [bb ..]": st 0 = off/starting, 1 = running, then the
  *                                 bytes received (bit 7 is the stop bit for 7N1 mice).
+ *   G                          -> "G id": saved USB joystick configuration (1.6), "-" = default
+ *   W map id cmd               -> save it (1.6) and answer "G id". map: 12 hex bytes = DE-9 pins of up, down, left, right,
+ *                                 buttons 1-4 (0 = none), analog X pin, analog Y pin, potentiometer (value * 10 kOhm against
+ *                                 the pull-up, 0 = voltage), flags (bits 0-1: 0 pins, 1 Mega Drive, 2 three-button joystick
+ *                                 with pin 7 toggled; bit 2 invert X, bit 3 invert Y, bit 4: joystick read in Q mode).
+ *                                 id: up to 11 characters. cmd: a D, Q, P, R or K command, or Z = do nothing.
+ *   X                          -> erase the saved configuration (1.6), back to the default one; answers "G -"
  *   Z                          -> idle: every pin high impedance
  *   M                          -> matrix mode. Streams "M ff r1 r2 r3 r4 r5 r6 r7 r8 r9"
  *                                 ff = pins that are low with only the pull-ups on (nothing driven)
@@ -53,10 +61,14 @@
  * 1.3: "P" mode (SID-like POT timing) for the 1351. Uses Timer1 as a 0.5 us clock and reads the POT lines
  *      straight from PINF (DE-9 pin 9 = A3 = PF4, pin 5 = A0 = PF7).
  * 1.4: "R" mode for MSX mice.
+ * 1.6: USB joystick and mouse (HID) while the serial port is closed; configuration in EEPROM.
  * 1.5: "K" (PS/2, pin change interrupt) and "U" (serial, Timer3 at 9600 Hz) modes for PC mice.
  *
  * GPL-3.0, RetroFixer 2026.
  */
+
+#include <EEPROM.h>
+#include <HID.h>
 
 const uint8_t PIN[9] = {4, 6, 8, 9, A0, A1, 10, A2, A3};
 const uint8_t ANA[9] = {A6, A7, A8, A9, A0, A1, A10, A2, A3};
@@ -69,7 +81,7 @@ uint8_t mode = IDLE;
 uint16_t dHi, dLo, dPu, dAdc;
 uint8_t dSel, dN, dLv;
 
-char line[64];
+char line[96];
 uint8_t len = 0;
 unsigned long last = 0;
 
@@ -150,8 +162,9 @@ void applyDrive() {
   }
 }
 
-void scanDrive() {
-  uint16_t st[8];
+uint16_t st[8];
+
+void readSteps() {
   for (uint8_t s = 0; s < dN; s++) {
     if (dSel) {
       uint8_t p = PIN[dSel - 1];
@@ -161,6 +174,10 @@ void scanDrive() {
     delayMicroseconds(25);
     st[s] = readLow();
   }
+}
+
+void scanDrive() {
+  readSteps();
   olen = 0; out[olen++] = 'D';
   for (uint8_t s = 0; s < dN; s++) hex3(st[s]);
   for (uint8_t i = 0; i < 9; i++) if (dAdc & (1u << i)) {
@@ -238,14 +255,22 @@ uint8_t msxNib(bool lv, uint16_t us) {
   return (uint8_t)(~readLow() & 15);
 }
 
-void scanMsx() {
+uint8_t msxX, msxY;
+uint16_t msxLow;
+
+void readMsx() {
   uint16_t low = readLow() & ~(1u << stPin);  // strobe at rest: buttons
   uint8_t x = msxNib(true, 200) << 4;
   x |= msxNib(false, 100);
   uint8_t y = msxNib(true, 100) << 4;
   y |= msxNib(false, 100);                    // the strobe rests low until the next reading, 20 ms later
+  msxX = x; msxY = y; msxLow = low;
+}
+
+void scanMsx() {
+  readMsx();
   olen = 0; out[olen++] = 'R';
-  hex3(x); hex3(y); hex3(low);
+  hex3(msxX); hex3(msxY); hex3(msxLow);
   sendLine();
 }
 
@@ -398,11 +423,224 @@ uint16_t num(char **p) {
   return v;
 }
 
+// ---- USB joystick / mouse (1.6) ----
+const uint8_t HIDD[] PROGMEM = {
+  0x05, 0x01, 0x09, 0x04, 0xA1, 0x01, 0x85, 0x01,             // joystick, report 1
+  0x09, 0x01, 0xA1, 0x00, 0x09, 0x30, 0x09, 0x31, 0x16, 0x01, 0x80, 0x26, 0xFF, 0x7F, 0x75, 0x10, 0x95, 0x02, 0x81, 0x02, 0xC0,   // X, Y 16 bit
+  0x05, 0x09, 0x19, 0x01, 0x29, 0x0C, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x0C, 0x81, 0x02, 0x95, 0x04, 0x81, 0x03, 0xC0,   // 12 buttons
+  0x05, 0x01, 0x09, 0x02, 0xA1, 0x01, 0x85, 0x02, 0x09, 0x01, 0xA1, 0x00,                                                         // mouse, report 2
+  0x05, 0x09, 0x19, 0x01, 0x29, 0x03, 0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x03, 0x81, 0x02, 0x95, 0x05, 0x81, 0x03,
+  0x05, 0x01, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38, 0x15, 0x81, 0x25, 0x7F, 0x75, 0x08, 0x95, 0x03, 0x81, 0x06, 0xC0, 0xC0
+};
+struct PadRep { int16_t x, y; uint16_t b; };
+struct MouRep { uint8_t b; int8_t x, y, w; };
+struct Cfg { uint8_t magic; uint8_t map[12]; char id[12]; char cmd[40]; uint8_t sum; };
+const uint8_t MAGIC = 0x5A;
+enum { M_U, M_D, M_L, M_R, M_B1, M_B2, M_B3, M_B4, M_AX, M_AY, M_POT, M_FL };
+
+Cfg cfg;
+PadRep pad, padSent;
+MouRep mouSent;
+bool gp = false, axOk;
+unsigned long dtrT = 0, gpT = 0;
+int16_t axV[2], gmX, gmY, gmZ;           // filtered axes; movement not sent yet
+int16_t gqX, gqY, gkZ;                   // counters at the last reading
+uint8_t sidX, sidY, sidOk, msxFF;
+
+void command();
+
+void cfgDefault() {                      // plain switch joystick, common on pin 8, no +5 V: C64, Atari, Amiga, ST, Amstrad...
+  memset(&cfg, 0, sizeof cfg);
+  static const uint8_t m[6] = {1, 2, 3, 4, 6, 9};
+  memcpy(cfg.map, m, 6);
+  strcpy(cfg.id, "-");
+  strcpy(cfg.cmd, "D 0 80 12F 0 1 0 0");
+}
+
+uint8_t cfgSum() {
+  uint8_t s = 0x33;
+  for (uint8_t i = 0; i < sizeof(Cfg) - 1; i++) s = (s << 1 | s >> 7) ^ ((uint8_t *)&cfg)[i];
+  return s;
+}
+
+void cfgLoad() {
+  EEPROM.get(0, cfg);
+  if (cfg.magic != MAGIC || cfg.sum != cfgSum()) cfgDefault();
+}
+
+void cfgReply() { Serial.print(F("G ")); Serial.print(cfg.id); Serial.print('\n'); }
+
+bool cfgParse(char *p) {                 // "map id cmd"
+  Cfg old = cfg;
+  memset(&cfg, 0, sizeof cfg);
+  while (*p == ' ') p++;
+  bool ok = true;
+  for (uint8_t i = 0; i < 12 && ok; i++) {
+    char b[3] = {p[0], p[0] ? p[1] : (char)0, 0}; char *q = b;
+    cfg.map[i] = num(&q);
+    if (!b[1] || q != b + 2 || (i < 10 && cfg.map[i] > 9)) ok = false; else p += 2;
+  }
+  if (ok && *p == ' ') {
+    while (*p == ' ') p++;
+    uint8_t n = 0;
+    while (*p && *p != ' ') { if (n < 11) cfg.id[n++] = *p; p++; }
+    while (*p == ' ') p++;
+    uint8_t c = strlen(p);
+    if (!n || !c || c >= sizeof cfg.cmd || !strchr("DQPRKZ", *p)) ok = false; else strcpy(cfg.cmd, p);
+  } else ok = false;
+  if (!ok) { cfg = old; return false; }
+  cfg.magic = MAGIC; cfg.sum = cfgSum();
+  EEPROM.put(0, cfg);                    // put() only writes the bytes that changed
+  return true;
+}
+
+void padSend(bool force) {
+  if (!force && !memcmp(&pad, &padSent, sizeof pad)) return;
+  HID().SendReport(1, &pad, sizeof pad);
+  padSent = pad;
+}
+
+int8_t clip(int16_t *v) {                // part of the movement that fits in one report
+  int16_t d = *v; if (d > 127) d = 127; if (d < -127) d = -127;
+  *v -= d; return d;
+}
+
+void mouSend(uint8_t b, bool force) {
+  if (!force && b == mouSent.b && !gmX && !gmY && !gmZ) return;
+  MouRep r; r.b = b; r.x = clip(&gmX); r.y = clip(&gmY); r.w = clip(&gmZ);
+  HID().SendReport(2, &r, sizeof r);
+  mouSent = r;
+}
+
+bool isLow(uint16_t m, uint8_t p) { return p && (m & (1u << (p - 1))); }
+
+void padPins(uint16_t m) {               // directions and buttons from the pins that are low
+  bool u = isLow(m, cfg.map[M_U]), d = isLow(m, cfg.map[M_D]), l = isLow(m, cfg.map[M_L]), r = isLow(m, cfg.map[M_R]);
+  pad.x = l == r ? 0 : l ? -32767 : 32767;       // opposite directions together = centre
+  pad.y = u == d ? 0 : u ? -32767 : 32767;
+  pad.b = 0;
+  for (uint8_t i = 0; i < 4; i++) if (isLow(m, cfg.map[M_B1 + i])) pad.b |= 1 << i;
+}
+
+void padAxis(uint8_t k) {
+  uint8_t p = cfg.map[M_AX + k];
+  if (!p) return;
+  analogRead(ANA[p - 1]);
+  int16_t v = analogRead(ANA[p - 1]);
+  if (cfg.map[M_POT]) {                  // potentiometer against the ~35 kOhm pull-up: back to 0..1023 of its travel
+    if (v > 1022) v = 1022;
+    long r = 35L * v * 1023 / ((long)(1023 - v) * cfg.map[M_POT] * 10);
+    v = r > 1023 ? 1023 : r;
+  }
+  if (cfg.map[M_FL] & (4 << k)) v = 1023 - v;
+  v *= 16;                               // filtered in 1/16 steps
+  if (!axOk) axV[k] = v; else axV[k] += (v - axV[k]) / 4;
+  int16_t n = (int16_t)constrain((axV[k] / 16 - 512L) * 64, -32767L, 32767L);
+  int16_t *o = k ? &pad.y : &pad.x, q = k ? padSent.y : padSent.x;
+  long df = (long)n - q;
+  *o = axOk && df > -96 && df < 96 ? q : n;      // 1 step of noise is ignored
+}
+
+void gpStart() {
+  memset(&pad, 0, sizeof pad); padSent = pad;
+  memset(&mouSent, 0, sizeof mouSent);
+  gmX = gmY = gmZ = 0; gqX = gqY = gkZ = 0; sidOk = 0; msxFF = 0; axOk = false;
+  gp = true;
+  strcpy(line, cfg.cmd); command(); len = 0;
+}
+
+void gpStop() {                          // everything released, pins to high impedance
+  gp = false;
+  mode = IDLE; allInputs();
+  memset(&pad, 0, sizeof pad); gmX = gmY = gmZ = 0;
+  padSend(false); mouSend(0, mouSent.b != 0);
+}
+
+uint8_t mouBtn(uint16_t low) {
+  uint8_t b = 0;
+  for (uint8_t i = 0; i < 3; i++) if (isLow(low, cfg.map[M_B1 + i])) b |= 1 << i;
+  return b;
+}
+
+int8_t sidD(uint8_t a, uint8_t b) { int8_t d = ((a >> 1) - (b >> 1)) & 63; return d >= 32 ? d - 64 : d; }
+
+void gpStep(unsigned long now) {
+  uint8_t kind = cfg.map[M_FL] & 3;
+  if (pw && now - pwT >= 3 && now - chkT >= 5) { chkT = now; checkShort(); if (mode == IDLE) { memset(&pad, 0, sizeof pad); padSend(false); mouSend(0, mouSent.b != 0); } }
+  if (mode == DRIVE) {
+    if (now - gpT < (kind == 1 ? 3 : 1)) return;       // a 6-button Mega Drive pad needs a pause between readings
+    gpT = now;
+    readSteps();
+    uint16_t s = st[0];
+    if (kind == 1 && dN >= 7) {
+      padPins(st[0]);
+      bool p3 = (st[1] & 12) == 12;                     // 3- or 6-button pad: left and right low with select low
+      pad.b = (isLow(st[0], 6) ? 2 : 0) | (isLow(st[0], 9) ? 4 : 0);
+      if (p3) pad.b |= (isLow(st[1], 6) ? 1 : 0) | (isLow(st[1], 9) ? 8 : 0);
+      if (p3 && (st[5] & 15) == 15)
+        pad.b |= (isLow(st[6], 3) ? 16 : 0) | (isLow(st[6], 2) ? 32 : 0) | (isLow(st[6], 1) ? 64 : 0) | (isLow(st[6], 4) ? 128 : 0);
+    } else if (kind == 2 && dN >= 2) {                  // buttons 2 and 3 in step 0 (pin 7 low), the rest in step 1
+      padPins(st[1]);
+      pad.b = (pad.b & 1) | (isLow(st[0], cfg.map[M_B2]) ? 2 : 0) | (isLow(st[0], cfg.map[M_B3]) ? 4 : 0);
+    } else {
+      int16_t ox = pad.x, oy = pad.y;
+      padPins(s);
+      if (cfg.map[M_AX]) pad.x = ox;
+      if (cfg.map[M_AY]) pad.y = oy;
+      padAxis(0); padAxis(1); axOk = true;
+    }
+    padSend(false);
+    return;
+  }
+  if (mode == QUAD) {
+    quadStep();
+    if (now - gpT < 2) return;
+    gpT = now;
+    uint16_t low = readLow();
+    if (cfg.map[M_FL] & 16) { padPins(low); padSend(false); return; }   // 1351 in joystick mode
+    gmX += qc[0] - gqX; gmY += qc[1] - gqY; gqX = qc[0]; gqY = qc[1];
+    quadStep();
+    mouSend(mouBtn(low), false);
+    return;
+  }
+  if (mode == SIDM) {
+    sidCycle();
+    if (now - gpT < 4) return;
+    gpT = now;
+    if (potX != 255 && potY != 255) {
+      if (sidOk) { gmX += sidD(potX, sidX); gmY -= sidD(potY, sidY); }
+      sidX = potX; sidY = potY; sidOk = 1;
+    }
+    mouSend(mouBtn(readLow()), false);
+    return;
+  }
+  if (mode == MSXM) {
+    if (now - gpT < 20) return;
+    gpT = now;
+    readMsx();
+    if (msxX == 255 && msxY == 255) { if (msxFF < 250) msxFF++; } else msxFF = 0;
+    if (msxFF < 5) { gmX -= (int8_t)msxX; gmY -= (int8_t)msxY; }        // no mouse: always FF FF
+    mouSend(mouBtn(msxLow), false);
+    return;
+  }
+  if (mode == PS2M) {
+    ps2Step();
+    if (now - gpT < 4) return;
+    gpT = now;
+    if (kSt != 1) { kX = kY = kZ = 0; gqX = gqY = gkZ = 0; return; }
+    gmX += kX - gqX; gmY -= kY - gqY; gmZ -= kZ - gkZ; gqX = kX; gqY = kY; gkZ = kZ;
+    mouSend(kBtn, false);
+  }
+}
+
 void command() {
   char *p = line + 1;
   switch (line[0]) {
-    case 'I': Serial.print(F("RFJOY 1.5\n")); break;
+    case 'I': Serial.print(F("RFJOY 1.6\n")); break;
     case 'Z': mode = IDLE; allInputs(); break;
+    case 'G': cfgReply(); break;
+    case 'W': if (cfgParse(p)) cfgReply(); else Serial.print(F("E\n")); break;
+    case 'X': EEPROM.update(0, 0xFF); cfgDefault(); cfgReply(); break;
     case 'M': allInputs(); mode = MATRIX; break;
     case 'D': {
       uint16_t hi = num(&p) & 0x1FF, lo = num(&p) & 0x1FF, pu = num(&p) & 0x1FF;
@@ -472,23 +710,34 @@ void command() {
   }
 }
 
+static HIDSubDescriptor hidNode(HIDD, sizeof HIDD);
+struct HidInit { HidInit() { HID().AppendDescriptor(&hidNode); } } hidInit;   // before USB starts
+
 void setup() {
   // transistor bases first: PNP off = high, NPN off = low
   digitalWrite(PW_V7, HIGH); digitalWrite(PW_V5, HIGH); pinMode(PW_V7, OUTPUT); pinMode(PW_V5, OUTPUT);
   digitalWrite(PW_G8, LOW);  digitalWrite(PW_G9, LOW);  pinMode(PW_G8, OUTPUT); pinMode(PW_G9, OUTPUT);
   allInputs();
+  cfgLoad();
   Serial.begin(115200);
 }
 
 void loop() {
-  // page closed or cable pulled: back to high impedance at once
-  if (mode != IDLE && !Serial.dtr()) { mode = IDLE; allInputs(); }
+  unsigned long now = millis();
+  if (Serial.dtr()) {                   // the page (or another program) has opened the port: tester
+    if (gp) gpStop();
+    dtrT = now;
+  } else if (!gp) {                     // page closed or cable pulled: high impedance at once, USB joystick after 400 ms
+    if (mode != IDLE) { mode = IDLE; allInputs(); }
+    if (now - dtrT >= 400) gpStart();
+  }
+  if (gp) { while (Serial.available()) Serial.read(); gpStep(now); return; }
   while (Serial.available()) {
     char c = Serial.read();
     if (c == '\n' || c == '\r') { if (len) { line[len] = 0; command(); len = 0; } }
     else if (len < sizeof(line) - 1) line[len++] = c;
   }
-  unsigned long now = millis();
+  now = millis();
   if (mode == MATRIX && now - last >= 2) { last = now; scanMatrix(); }
   if (mode == DRIVE && now - last >= 3) { last = now; scanDrive(); }
   if (mode == SIDM) {
