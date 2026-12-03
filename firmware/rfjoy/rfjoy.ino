@@ -12,7 +12,7 @@
  *   Pro Micro pin: 4   6   8   9   A0   A1   10   A2   A3     (all of them can be read by the ADC)
  *
  * Protocol (USB serial, text lines, hex numbers; masks have bit 0 = DE-9 pin 1 ... bit 8 = pin 9):
- *   I                          -> "RFJOY 1.6"
+ *   I                          -> "RFJOY 1.7"
  *   P pw pu                    -> SID mode (1.3), for the C64 1351 mouse. Like the C64's SID, every ~520 us
  *                                 (512 cycles of a PAL C64) the POT lines (DE-9 pins 9 and 5) are pulled low for
  *                                 ~260 us, then released, and the time until each line goes high is measured (in
@@ -36,9 +36,11 @@
  *   W map id cmd               -> save it (1.6) and answer "G id". map: 12 hex bytes = DE-9 pins of up, down, left, right,
  *                                 buttons 1-4 (0 = none), analog X pin, analog Y pin, potentiometer (value * 10 kOhm against
  *                                 the pull-up, 0 = voltage), flags (bits 0-1: 0 pins, 1 Mega Drive, 2 three-button joystick
- *                                 with pin 7 toggled; bit 2 invert X, bit 3 invert Y, bit 4: joystick read in Q mode).
+ *                                 with pin 7 toggled; bit 2 invert X, bit 3 invert Y, bit 4: joystick read in Q mode, bits 5-7: LED blinks).
  *                                 id: up to 11 characters. cmd: a D, Q, P, R or K command, or Z = do nothing.
  *   X                          -> erase the saved configuration (1.6), back to the default one; answers "G -"
+ *   L n                        -> LED test (1.7): n = colour bits (1 red, 2 green, 4 blue) for 3 s, 8 = swap green and blue
+ *                                 (saved: RGB LEDs exist with both pin orders). Answers "L s" (s = 1 if swapped).
  *   Z                          -> idle: every pin high impedance
  *   M                          -> matrix mode. Streams "M ff r1 r2 r3 r4 r5 r6 r7 r8 r9"
  *                                 ff = pins that are low with only the pull-ups on (nothing driven)
@@ -61,6 +63,9 @@
  * 1.3: "P" mode (SID-like POT timing) for the 1351. Uses Timer1 as a 0.5 us clock and reads the POT lines
  *      straight from PINF (DE-9 pin 9 = A3 = PF4, pin 5 = A0 = PF7).
  * 1.4: "R" mode for MSX mice.
+ * 1.7: optional RGB LED (common cathode) on pins 14 (red), 15 (green), 16 (blue), 1 kOhm each. Green: joystick, no +5 V;
+ *      yellow: joystick, +5 V through the resistors; blue: direct +5 V on the DE-9 (mouse); white: page connected;
+ *      red: short, power removed. At start-up it blinks (twice the same count) to tell the saved type.
  * 1.6: USB joystick and mouse (HID) while the serial port is closed; configuration in EEPROM.
  * 1.5: "K" (PS/2, pin change interrupt) and "U" (serial, Timer3 at 9600 Hz) modes for PC mice.
  *
@@ -85,6 +90,21 @@ char line[96];
 uint8_t len = 0;
 unsigned long last = 0;
 
+const uint8_t LED_R = 14, LED_G = 15, LED_B = 16;
+const int EE_SWAP = 200;                 // EEPROM: 1 = green and blue swapped
+uint8_t ledNow = 255, ledBase = 0, ledN = 0, ledTest = 0;
+bool ledSwap = false, ledShort = false;
+unsigned long ledT = 0, ledTestT = 0;
+
+void ledSet(uint8_t c) {
+  if (c == ledNow) return;
+  ledNow = c;
+  if (ledSwap) c = (c & 1) | (c & 2) << 1 | (c & 4) >> 1;
+  digitalWrite(LED_R, c & 1 ? HIGH : LOW); digitalWrite(LED_G, c & 2 ? HIGH : LOW); digitalWrite(LED_B, c & 4 ? HIGH : LOW);
+}
+
+void ledBlink(uint8_t c, uint8_t n) { ledBase = c; ledN = n; ledT = millis(); }
+
 uint8_t pw = 0, lowCnt = 0;
 unsigned long pwT = 0, chkT = 0;
 
@@ -101,7 +121,7 @@ void powerOn(uint8_t m) {
   delayMicroseconds(200);
   if (m & 1) digitalWrite(PW_V7, LOW);
   if (m & 2) digitalWrite(PW_V5, LOW);
-  pw = m; pwT = millis(); lowCnt = 0;
+  pw = m; pwT = millis(); lowCnt = 0; ledShort = false;
 }
 
 void pcOff() {                          // PS/2 interrupt and serial sampler off
@@ -405,7 +425,7 @@ void checkShort() {                     // the powered pin must stay near +5 V
   uint8_t a = (pw & 1) ? ANA[6] : ANA[4];
   analogRead(a);
   if (analogRead(a) < 700) {            // about 3.4 V
-    if (++lowCnt >= 2) { powerOff(); allInputs(); mode = IDLE; Serial.print(F("S\n")); }
+    if (++lowCnt >= 2) { ledShort = true; powerOff(); allInputs(); mode = IDLE; Serial.print(F("S\n")); }
   } else lowCnt = 0;
 }
 
@@ -453,6 +473,7 @@ void cfgDefault() {                      // plain switch joystick, common on pin
   memset(&cfg, 0, sizeof cfg);
   static const uint8_t m[6] = {1, 2, 3, 4, 6, 9};
   memcpy(cfg.map, m, 6);
+  cfg.map[M_FL] = 1 << 5;
   strcpy(cfg.id, "-");
   strcpy(cfg.cmd, "D 0 80 12F 0 1 0 0");
 }
@@ -492,6 +513,32 @@ bool cfgParse(char *p) {                 // "map id cmd"
   cfg.magic = MAGIC; cfg.sum = cfgSum();
   EEPROM.put(0, cfg);                    // put() only writes the bytes that changed
   return true;
+}
+
+uint16_t cmdArg() {                      // first argument of the saved command (D: pins driven high)
+  char *q = cfg.cmd + 1;
+  return num(&q);
+}
+
+uint8_t cfgColor() {
+  if (cfg.cmd[0] == 'Z') return 0;
+  if (cfg.cmd[0] != 'D') return 4;       // mouse: direct +5 V
+  uint8_t k = cfg.map[M_FL] & 3;
+  return cmdArg() || k == 1 || k == 2 ? 3 : 2;
+}
+
+void ledCfg() { ledBlink(cfgColor(), cfg.map[M_FL] >> 5); }
+
+void ledStep(unsigned long now) {        // never blocks
+  if (ledTest && now - ledTestT < 3000) { ledSet(ledTest); return; }
+  ledTest = 0;
+  if (ledShort) { ledSet(1); return; }
+  if (ledN) {                            // n blinks, pause, n blinks, pause, then steady
+    unsigned long t = now - ledT, g = ledN * 400UL + 800;
+    if (t < 2 * g) { t %= g; ledSet(t < ledN * 400UL && t % 400 < 200 ? ledBase : 0); return; }
+    ledN = 0;
+  }
+  ledSet(gp ? ledBase : Serial.dtr() ? (pw & 3 ? 4 : 7) : 0);
 }
 
 void padSend(bool force) {
@@ -546,11 +593,13 @@ void gpStart() {
   memset(&mouSent, 0, sizeof mouSent);
   gmX = gmY = gmZ = 0; gqX = gqY = gkZ = 0; sidOk = 0; msxFF = 0; axOk = false;
   gp = true;
+  ledShort = false;
   strcpy(line, cfg.cmd); command(); len = 0;
+  ledCfg();
 }
 
 void gpStop() {                          // everything released, pins to high impedance
-  gp = false;
+  gp = false; ledN = 0; ledShort = false;
   mode = IDLE; allInputs();
   memset(&pad, 0, sizeof pad); gmX = gmY = gmZ = 0;
   padSend(false); mouSend(0, mouSent.b != 0);
@@ -636,11 +685,18 @@ void gpStep(unsigned long now) {
 void command() {
   char *p = line + 1;
   switch (line[0]) {
-    case 'I': Serial.print(F("RFJOY 1.6\n")); break;
-    case 'Z': mode = IDLE; allInputs(); break;
+    case 'I': Serial.print(F("RFJOY 1.7\n")); break;
+    case 'Z': mode = IDLE; allInputs(); ledShort = false; break;
     case 'G': cfgReply(); break;
-    case 'W': if (cfgParse(p)) cfgReply(); else Serial.print(F("E\n")); break;
-    case 'X': EEPROM.update(0, 0xFF); cfgDefault(); cfgReply(); break;
+    case 'L': {
+      uint8_t n = num(&p);
+      if (n & 8) { ledSwap = !ledSwap; EEPROM.update(EE_SWAP, ledSwap ? 1 : 0); ledNow = 255; }
+      if (n & 7) { ledTest = n & 7; ledTestT = millis(); }
+      Serial.print(F("L ")); Serial.print(ledSwap ? '1' : '0'); Serial.print('\n');
+      break;
+    }
+    case 'W': if (cfgParse(p)) { cfgReply(); ledCfg(); } else Serial.print(F("E\n")); break;
+    case 'X': EEPROM.update(0, 0xFF); cfgDefault(); cfgReply(); ledCfg(); break;
     case 'M': allInputs(); mode = MATRIX; break;
     case 'D': {
       uint16_t hi = num(&p) & 0x1FF, lo = num(&p) & 0x1FF, pu = num(&p) & 0x1FF;
@@ -718,6 +774,9 @@ void setup() {
   digitalWrite(PW_V7, HIGH); digitalWrite(PW_V5, HIGH); pinMode(PW_V7, OUTPUT); pinMode(PW_V5, OUTPUT);
   digitalWrite(PW_G8, LOW);  digitalWrite(PW_G9, LOW);  pinMode(PW_G8, OUTPUT); pinMode(PW_G9, OUTPUT);
   allInputs();
+  pinMode(LED_R, OUTPUT); pinMode(LED_G, OUTPUT); pinMode(LED_B, OUTPUT);
+  ledSwap = EEPROM.read(EE_SWAP) == 1;
+  ledSet(0);
   cfgLoad();
   Serial.begin(115200);
 }
@@ -731,6 +790,7 @@ void loop() {
     if (mode != IDLE) { mode = IDLE; allInputs(); }
     if (now - dtrT >= 400) gpStart();
   }
+  ledStep(now);
   if (gp) { while (Serial.available()) Serial.read(); gpStep(now); return; }
   while (Serial.available()) {
     char c = Serial.read();

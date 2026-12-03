@@ -54,6 +54,21 @@ Ogni piedino del DB9 va a un piedino del Pro Micro attraverso la sua resistenza 
 L'alimentazione si accende solo se scegli un mouse e spunti la casella, e il firmware la spegne se la tensione sul piedino alimentato cala.
 Per il 1351 servono anche **1 nF** tra il piedino 9 del DB9 e GND e tra il piedino 5 e GND.
 
+**LED di stato** (facoltativo, firmware 1.7): un RGB da 5 mm a fori passanti, diffuso, a **catodo comune** (catodo a GND), con 1 kΩ per colore: rosso sul 14, verde sul 15, blu sul 16.
+Verde = joystick senza +5 V, giallo = +5 V attraverso le resistenze, blu = +5 V diretto (mouse), bianco = pagina collegata, rosso = corto, spento = non fa da joystick.
+I lampeggi all'avvio dicono il tipo salvato:
+
+| Lampeggi | Verde | Giallo | Blu |
+|---|---|---|---|
+| 1 | C64, Atari, Amiga, ST, Amstrad | MSX | Amiga, Acorn |
+| 2 | paddle | Master System | Atari ST |
+| 3 | altri a contatti | Mega Drive | C64 1351 |
+| 4 | | Vectrex | MSX |
+| 5 | | 3 tasti, autofire alimentato | Apple |
+| 6 | | | PS/2 |
+
+Se il tuo LED ha verde e blu scambiati, li inverti dalla pagina. Non ancora provato su una scheda vera.
+
 ### Adattatori
 
 | Mouse | Adattatore (piedino del mouse → piedino DB9 del tester) |
@@ -68,7 +83,7 @@ Per il 1351 servono anche **1 nF** tra il piedino 9 del DB9 e GND e tra il piedi
 <p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, sopra"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, sotto"></p>
 
 [`hardware/kicad`](hardware/kicad): progetto KiCad 10, 45 × 60 mm, due facce, [schema](hardware/kicad/schema.pdf), [componenti](hardware/kicad/bom.csv) e
-[gerber](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC senza errori. **La versione 1.0 non è ancora stata prodotta**: le prove qui sopra sono fatte su una scheda cablata a mano. Prima di ordinare controlla:
+[gerber](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC senza errori. **La versione 1.1 (con il LED) non è ancora stata prodotta**: le prove qui sopra sono fatte su una scheda cablata a mano. Prima di ordinare controlla:
 
 - il DB9: maschio, ad angolo, 2,84 mm tra le file;
 - il Pro Micro: 15,24 mm tra le file, USB a filo del bordo;
@@ -85,7 +100,7 @@ R14 (10 Ω): meglio una 1206 da 0,5 W.
 
 ## Installare il firmware
 
-Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.6.hex`](hex) con un programma AVR109,
+Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.7.hex`](hex) con un programma AVR109,
 o apri [`firmware/rfjoy`](firmware/rfjoy) nell'IDE di Arduino (scheda *Arduino Leonardo*).
 
 ## Protocollo

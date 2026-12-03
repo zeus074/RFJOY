@@ -3,6 +3,7 @@ Assi: x come il PCB, y = 0 lato USB e 60 lato DB9, z = 0 faccia inferiore del PC
 import cadquery as cq
 PX, PY, PT = 45.0, 60.0, 1.6
 HOLES = [(3.0, 51.5), (42.0, 51.5), (3.9, 3.9), (41.1, 3.9)]
+LED = (35.45, 60 - 50.15)                              # centro del LED D1 (PCB rev 1.1)
 CL, WALL, FRONT, REAR = 0.5, 2.2, 1.6, 2.2          # gioco laterale, pareti, parete DB9, parete USB
 FC, RC = 0.3, 1.3                                    # gioco davanti (DB9) e dietro (la presa USB sporge 1 mm)
 FLOOR, ROOF, BELOW = 2.0, 2.0, 4.6                   # fondo, tetto, spazio sotto il PCB
@@ -37,9 +38,10 @@ def make(zoccolo):
         lid = lid.union(cyl(x, y, 6.0, PT + .15, top + .5)).cut(cyl(x, y, 2.6, PT - 1, PT + 11.5))
     # le colonne anteriori non toccano il corpo del DB9
     lid = lid.cut(box(6.4, 38.6, 40, Y1, PT, 14.5))
+    lid = lid.cut(cyl(LED[0], LED[1], 5.4, PT, z1 + 1))        # foro del LED RGB 5 mm (D1 del PCB, facoltativo)
     lid = lid.cut(cq.Workplane('XY').workplane(offset=z1 - 0.5).center(PX / 2, 37).text('TESTER', 8, 1, combine=False).translate((0, 0, 0)))
-    lid = lid.cut(cq.Workplane('XY').workplane(offset=z1 - 0.5).center(PX / 2, 27).text('JOYSTICK & MOUSE', 4, 1, combine=False))
-    lid = lid.cut(cq.Workplane('XY').workplane(offset=z1 - 0.5).center(PX / 2, 14).text('RetroFixer.it', 4.5, 1, combine=False))
+    lid = lid.cut(cq.Workplane('XY').workplane(offset=z1 - 0.5).center(PX / 2, 28).text('JOYSTICK & MOUSE', 4, 1, combine=False))
+    lid = lid.cut(cq.Workplane('XY').workplane(offset=z1 - 0.5).center(PX / 2, 18).text('RetroFixer.it', 4.5, 1, combine=False))
     return base, lid
 
 board = cq.importers.importStep('../kicad/scheda.step').translate((0, PY, 0))

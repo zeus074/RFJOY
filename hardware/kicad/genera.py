@@ -15,6 +15,7 @@ R12 = ('Resistor_SMD', 'R_1206_3216Metric_Pad1.30x1.75mm_HandSolder')
 C08 = ('Capacitor_SMD', 'C_0805_2012Metric_Pad1.18x1.45mm_HandSolder')
 TO = ('Package_TO_SOT_THT', 'TO-92_Inline_Wide')
 DS = ('Connector_Dsub', 'DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset7.70mm_Housed_MountingHolesOffset9.12mm')
+LED = ('LED_THT', 'LED_D5.0mm-4_RGB_Staggered_Pins')
 MH = ('MountingHole', 'MountingHole_3.2mm_M3')
 Y0, LX, RX = 28.26, CX - 7.62, CX + 7.62
 LEFT = ['10', '16', '14', '15', 'A0', 'A1', 'A2', 'A3', 'VCC', 'RST', 'GND', 'RAW']
@@ -36,14 +37,20 @@ add('R16', R08, '10k', 11.0, 23.2, 180, **{'1': '+5V', '2': 'B2'})
 add('R15', R08, '10k', 34.6, 23.2, 0, **{'1': '+5V', '2': 'B1'})
 for ref, row, sig, net, val in (('R4', 0, 'D_9', 'DB9_4', '470'), ('R3', 1, 'D_8', 'DB9_3', '470'), ('R13', 2, 'D_7', 'B4', '1k'), ('R2', 3, 'D_6', 'DB9_2', '470'),
                                 ('R12', 4, 'D_5', 'B3', '1k'), ('R1', 5, 'D_4', 'DB9_1', '470'), ('R11', 6, 'D_3', 'B2', '1k'), ('R10', 7, 'D_2', 'B1', '1k')):
-    add(ref, R08, val, 35.0, ry(row), 0, **{'1': sig, '2': net})
+    add(ref, R08, val, 35.0, ry(row) - (.25 if row == 7 else 0), 0, **{'1': sig, '2': net})
 for ref, row, sig, net in (('R5', 0, 'D_10', 'DB9_7'), ('R6', 4, 'D_A0', 'DB9_5'), ('R7', 5, 'D_A1', 'DB9_6'), ('R8', 6, 'D_A2', 'DB9_8'), ('R9', 7, 'D_A3', 'DB9_9')):
     add(ref, R08, '470', 10.0, ry(row), 180, **{'1': sig, '2': net})
 add('C2', C08, '1n', 10.0, ry(2), 180, **{'1': 'GND', '2': 'DB9_5'})
 add('C1', C08, '1n', 10.0, ry(8) + .4, 180, **{'1': 'GND', '2': 'DB9_9'})
+add('R18', R08, '1k', 34.9, 56.2, 0, **{'1': 'D_14', '2': 'LED_R'})
+add('R17', R08, '1k', 10.0, ry(1), 180, **{'1': 'D_16', '2': 'LED_B'})
+add('R19', R08, '1k', 10.0, ry(3), 180, **{'1': 'D_15', '2': 'LED_G'})
+# LED RGB 5 mm catodo comune, centrato in LEDX, LEDY (foro nel coperchio della custodia); piedini R K G B
+LEDX, LEDY = 35.45, 50.15
+add('D1', LED, 'RGB CC', LEDX - 2.413, LEDY - .762, 0, **{'1': 'LED_R', '2': 'GND', '3': 'LED_G', '4': 'LED_B'})
 for i, (x, y) in enumerate(((3.0, 8.5), (W - 3.0, 8.5), (3.9, H - 3.9), (W - 3.9, H - 3.9))):
     add('H%d' % (i + 1), MH, 'M3', x, y, 0)
-NETOF = {'VCC': '+5V', 'GND': 'GND', **{s: 'D_' + s for s in ('10', 'A0', 'A1', 'A2', 'A3', '2', '3', '4', '5', '6', '7', '8', '9')}}
+NETOF = {'VCC': '+5V', 'GND': 'GND', **{s: 'D_' + s for s in ('10', 'A0', 'A1', 'A2', 'A3', '2', '3', '4', '5', '6', '7', '8', '9', '14', '15', '16')}}
 add('U1', None, 'Pro Micro 5V', 0, 0, 0, **{n: NETOF[s] for n, s, x, y in MOD if s in NETOF})
 POWER = {'GND', 'DB9_5', 'DB9_7', 'DB9_8', 'DB9_9', '+5V', 'VE'}
 NETS = sorted({n for p in P.values() for n in p[5].values()})
@@ -93,16 +100,18 @@ def build():
     for a in ((0, 0, W, 0), (W, 0, W, H), (W, H, 0, H), (0, H, 0, 0)): line(b, *a, pcbnew.Edge_Cuts, .1)
     # scritte
     for ref, (fp, val, x, y, rot, pn) in P.items():
-        if fp in (R08, C08) and 33 < x < 37 and y > 26: text(b, '%s %s' % (ref, val), x + 2.2, y, .8, just=-1)
+        if ref == 'R18': text(b, 'R18 1k', x, y + 1.75, .8)
+        elif fp in (R08, C08) and 33 < x < 37 and y > 26: text(b, '%s %s' % (ref, val), x + 2.2, y, .8, just=-1)
         elif fp in (R08, C08) and x < 12 and y > 26: text(b, '%s %s' % (ref, val), x - 2.2, y, .8, just=1)
         elif fp in (R08, R12, C08): text(b, '%s %s' % (ref, val), x, y + 1.75, .8)
         elif fp == TO: text(b, '%s %s' % (ref, val), x + 2.54, 20.5, .8)
+    text(b, 'D1 RGB', LEDX + 3.7, LEDY - .7, .8, just=-1); text(b, 'R K G B', LEDX + 3.7, LEDY + .9, .8, just=-1)
     for n, s, x, y in MOD: text(b, s, x + (1.15 if x < CX else -1.15), y, .8, just=-1 if x < CX else 1)
     text(b, 'PRO MICRO', CX, 36, .9); text(b, '5V 16MHz', CX, 38.2, 1.0)
-    text(b, 'TESTER', CX, 42.5, 1.0); text(b, 'JOYSTICK', CX, 44.3, 1.0); text(b, 'E MOUSE', CX, 46.1, 1.0); text(b, 'v1.0', CX, 47.9, 1.0); text(b, 'RetroFixer', CX, 52.4, .8); text(b, 'USB', CX, 58.4, 1.0)
+    text(b, 'TESTER', CX, 42.5, 1.0); text(b, 'JOYSTICK', CX, 44.3, 1.0); text(b, 'E MOUSE', CX, 46.1, 1.0); text(b, 'v1.1', CX, 47.9, 1.0); text(b, 'RetroFixer', CX, 52.4, .8); text(b, 'USB', CX, 58.4, 1.0)
     text(b, 'J1 DB9 MASCHIO', CX, 3.5, 1.0)
     text(b, 'RetroFixer.it - Tester joystick e mouse', CX, 2.2, 1.0, pcbnew.B_SilkS, mirror=True)
-    text(b, 'firmware RFJOY 1.4', CX, 4.2, 1.0, pcbnew.B_SilkS, mirror=True)
+    text(b, 'firmware RFJOY 1.7', CX, 4.2, 1.0, pcbnew.B_SilkS, mirror=True)
     return b, nets, fps
 
 # ---- sbroglio: A* su griglia da 0,25 mm, due facce ----
@@ -122,7 +131,7 @@ def route(b, nets, fps, seed):
             if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH: hw = hh = 3.0      # testa della vite
             circ = p.GetShape() == pcbnew.PAD_SHAPE_CIRCLE
             items.append((net, lay, 'c' if circ else 'r', (x, y, hw, hh)))
-            if net and (net != 'GND' or ref in ('Q3', 'Q4', 'C1', 'C2', 'C3') or (ref == 'U1' and p.GetNumber() in ('3', '4', '23'))): pads[net].append((x, y, lay, hw, hh))
+            if net and (net != 'GND' or ref in ('Q3', 'Q4', 'C1', 'C2', 'C3', 'D1') or (ref == 'U1' and p.GetNumber() in ('3', '4', '23'))): pads[net].append((x, y, lay, hw, hh))
     # saldature: distanza da ogni oggetto, calcolata una volta
     def dist(kind, d):
         if kind == 'c': return np.hypot(XX - d[0], YY - d[1]) - d[2]
@@ -264,6 +273,7 @@ def pins(s):
 LIB = {'Device:R': libsym('Device.kicad_sym', 'R', 'Device:R'), 'Device:C': libsym('Device.kicad_sym', 'C', 'Device:C'),
        'Transistor_BJT:BC327': libsym('Transistor_BJT.kicad_sym', 'Q_PNP_CBE', 'Transistor_BJT:BC327'), 'Transistor_BJT:BC337': libsym('Transistor_BJT.kicad_sym', 'Q_NPN_CBE', 'Transistor_BJT:BC337'),
        'Connector:DE9_Pins_MountingHoles': libsym('Connector.kicad_sym', 'DE9_Pins_MountingHoles', 'Connector:DE9_Pins_MountingHoles'),
+       'Device:LED_RKGB': libsym('Device.kicad_sym', 'LED_RKGB', 'Device:LED_RKGB'),
        'Mechanical:MountingHole': libsym('Mechanical.kicad_sym', 'MountingHole', 'Mechanical:MountingHole')}
 def prop(k, v, x, y, hide=False): return '(property "%s" "%s" (at %.2f %.2f 0) (effects (font (size 1.27 1.27))%s))' % (k, v, x, y, ' (hide yes)' if hide else '')
 pm = '(symbol "tester:ProMicro" (pin_names (offset 1.016)) (in_bom yes) (on_board yes) ' + prop('Reference', 'U', 0, 19) + prop('Value', 'ProMicro', 0, -19) + prop('Footprint', 'tester:ProMicro', 0, 0, True) + prop('Datasheet', '', 0, 0, True)
@@ -272,19 +282,21 @@ for i in range(12):
     for lst, base, x, a in ((LEFT, lambda i: 13 + i, -12.7, 0), (RIGHT, lambda i: 12 - i, 12.7, 180)):
         pm += '(pin passive line (at %.2f %.2f %d) (length 2.54) (name "%s" (effects (font (size 1.27 1.27)))) (number "%d" (effects (font (size 1.27 1.27)))))' % (x, 13.97 - 2.54 * i, a, lst[i], base(i))
 LIB['tester:ProMicro'] = pm + '))'
-kind = lambda ref, val: ('tester:ProMicro' if ref == 'U1' else 'Connector:DE9_Pins_MountingHoles' if ref == 'J1' else 'Mechanical:MountingHole' if ref[0] == 'H' else 'Transistor_BJT:' + val if ref[0] == 'Q' else 'Device:' + ref[0])
+kind = lambda ref, val: ('tester:ProMicro' if ref == 'U1' else 'Connector:DE9_Pins_MountingHoles' if ref == 'J1' else 'Mechanical:MountingHole' if ref[0] == 'H' else 'Transistor_BJT:' + val if ref[0] == 'Q' else 'Device:LED_RKGB' if ref[0] == 'D' else 'Device:' + ref[0])
 POS = {'U1': (148.59, 60.96), 'J1': (50.8, 60.96)}
 for i, r in enumerate(['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9']): POS[r] = (30.48 + 15.24 * i, 121.92)
-for i, r in enumerate(['R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'C1', 'C2', 'C3']): POS[r] = (30.48 + 15.24 * i, 149.86)
+for i, r in enumerate(['R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16', 'C1', 'C2', 'C3', 'R17', 'R18', 'R19']): POS[r] = (30.48 + 15.24 * i, 149.86)
 for i, r in enumerate(['Q1', 'Q2', 'Q3', 'Q4']): POS[r] = (215.9 + (i % 2) * 33.02, 48.26 + (i // 2) * 33.02)
+POS['D1'] = (243.84, 147.32)
 for i in range(4): POS['H%d' % (i + 1)] = (210.82 + 12.7 * i, 127.0)
 root = U('root')
-o = ['(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "%s") (paper "A4") (title_block (title "Tester joystick e mouse") (date "2026-12-02") (rev "1.0") (company "RetroFixer"))' % root, '(lib_symbols ' + '\n'.join(LIB.values()) + ')']
+o = ['(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "%s") (paper "A4") (title_block (title "Tester joystick e mouse") (date "2026-12-02") (rev "1.1") (company "RetroFixer"))' % root, '(lib_symbols ' + '\n'.join(LIB.values()) + ')']
 for ref, (fp, val, *_r, pn) in P.items():
     k = kind(ref, val); x, y = POS[ref]; x = round(round(x / 1.27) * 1.27, 2); y = round(round(y / 1.27) * 1.27, 2)
     fpn = 'tester:ProMicro' if fp is None else fp[0] + ':' + fp[1]
     dy = 21 if ref == 'U1' else 18 if ref == 'J1' else 0
-    dx = 0 if dy else 2.6 if ref[0] in 'RC' else 8
+    dx = 0 if dy else 2.6 if ref[0] in 'RC' else -8 if ref == 'D1' else 8
+    dy = 11 if ref == 'D1' else dy
     a, c = ((x, y - dy - 2), (x, y - dy)) if dy else ((x + dx, y - 1.3), (x + dx, y + 1.3))
     if ref[0] == 'H': a, c = (x, y - 5), (x, y + 5)
     bom = 'no' if ref[0] == 'H' else 'yes'

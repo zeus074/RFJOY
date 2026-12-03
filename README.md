@@ -54,6 +54,21 @@ Each DB9 pin goes to a Pro Micro pin through its own **470 Ω** resistor (470 Ω
 The power only comes on when you pick a mouse and tick the box, and the firmware cuts it when the powered pin drops.
 The 1351 also needs **1 nF** from DB9 pin 9 to GND and from pin 5 to GND.
 
+**Status LED** (optional, firmware 1.7): a 5 mm through-hole diffused **common cathode** RGB (cathode to GND), 1 kΩ per colour: red on 14, green on 15, blue on 16.
+Green = joystick without +5 V, yellow = +5 V through the resistors, blue = direct +5 V (mouse), white = page connected, red = short, off = not acting as a joystick.
+The blinks at start-up tell the saved type:
+
+| Blinks | Green | Yellow | Blue |
+|---|---|---|---|
+| 1 | C64, Atari, Amiga, ST, Amstrad | MSX | Amiga, Acorn |
+| 2 | paddles | Master System | Atari ST |
+| 3 | other switch types | Mega Drive | C64 1351 |
+| 4 | | Vectrex | MSX |
+| 5 | | 3 buttons, powered autofire | Apple |
+| 6 | | | PS/2 |
+
+If your LED has green and blue swapped, swap them from the page. Not yet tested on a real board.
+
 ### Adapters
 
 | Mouse | Adapter (mouse pin → tester DB9 pin) |
@@ -68,7 +83,7 @@ The 1351 also needs **1 nF** from DB9 pin 9 to GND and from pin 5 to GND.
 <p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, top"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, bottom"></p>
 
 [`hardware/kicad`](hardware/kicad): KiCad 10 project, 45 × 60 mm, two layers, [schematic](hardware/kicad/schema.pdf), [BOM](hardware/kicad/bom.csv) and
-[gerbers](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC clean. **Version 1.0 has not been manufactured yet**: the tests above were done on a hand-wired board. Before ordering, check:
+[gerbers](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC clean. **Version 1.1 (with the LED) has not been manufactured yet**: the tests above were done on a hand-wired board. Before ordering, check:
 
 - the DB9: male, right angle, 2.84 mm between the rows;
 - the Pro Micro: 15.24 mm between the pin rows, USB flush with the board edge;
@@ -85,7 +100,7 @@ R14 (10 Ω): a 0.5 W 1206 is recommended.
 
 ## Install the firmware
 
-From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v1.6.hex`](hex) with any AVR109 tool,
+From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v1.7.hex`](hex) with any AVR109 tool,
 or open [`firmware/rfjoy`](firmware/rfjoy) in the Arduino IDE (board *Arduino Leonardo*).
 
 Command-line build:

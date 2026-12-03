@@ -1,4 +1,4 @@
-(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "e6895901-4afd-5ce3-b4ce-5aad1fc15de8") (paper "A4") (title_block (title "Tester joystick e mouse") (date "2026-12-02") (rev "1.0") (company "RetroFixer"))
+(kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "e6895901-4afd-5ce3-b4ce-5aad1fc15de8") (paper "A4") (title_block (title "Tester joystick e mouse") (date "2026-12-02") (rev "1.1") (company "RetroFixer"))
 (lib_symbols (symbol "Device:R"
 		(pin_numbers
 			(hide yes)
@@ -1242,6 +1242,525 @@
 		)
 		(embedded_fonts no)
 	)
+(symbol "Device:LED_RKGB"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 9.398 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LED_RKGB"
+			(at 0 -8.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "RGB LED, red/cathode/green/blue"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "LED RGB diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "LED* LED_SMD:* LED_THT:*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "LED_RKGB_0_0"
+			(text "R"
+				(at 1.905 3.81 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "G"
+				(at 1.905 -1.27 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(text "B"
+				(at 1.905 -6.35 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+		(symbol "LED_RKGB_0_1"
+			(circle
+				(center -2.032 0)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 6.35) (xy -1.27 3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 6.35) (xy -1.27 3.81) (xy -1.27 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 5.08) (xy 1.27 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 5.08) (xy -2.032 5.08) (xy -2.032 -5.08) (xy -1.016 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -3.81) (xy -1.27 -6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 -5.08) (xy 1.27 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 6.35) (xy 0.508 7.874) (xy -0.254 7.874) (xy 0.508 7.874) (xy 0.508 7.112)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 1.27) (xy 0.508 2.794) (xy -0.254 2.794) (xy 0.508 2.794) (xy 0.508 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.016 -3.81) (xy 0.508 -2.286) (xy -0.254 -2.286) (xy 0.508 -2.286) (xy 0.508 -3.048)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 6.35) (xy 1.524 7.874) (xy 0.762 7.874) (xy 1.524 7.874) (xy 1.524 7.112)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 1.27) (xy 1.524 2.794) (xy 0.762 2.794) (xy 1.524 2.794) (xy 1.524 2.032)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 -3.81) (xy 1.524 -2.286) (xy 0.762 -2.286) (xy 1.524 -2.286) (xy 1.524 -3.048)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 6.35) (xy 1.27 3.81) (xy -1.27 5.08) (xy 1.27 6.35)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 6.35)
+				(end 1.27 6.35)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 5.08) (xy 2.54 5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 3.81)
+				(end 1.27 6.35)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 1.27)
+				(end 1.27 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy 2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 1.27 -1.27)
+				(end 1.27 1.27)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -3.81) (xy 1.27 -6.35) (xy -1.27 -5.08) (xy 1.27 -3.81)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -5.08) (xy 2.54 -5.08)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 2.794 8.382)
+				(end -2.794 -7.62)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type background)
+				)
+			)
+		)
+		(symbol "LED_RKGB_1_1"
+			(pin passive line
+				(at 5.08 5.08 180)
+				(length 2.54)
+				(name "RA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 2.54)
+				(name "GA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -5.08 180)
+				(length 2.54)
+				(name "BA"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
 (symbol "Mechanical:MountingHole"
 		(pin_names
 			(offset 1.016)
@@ -1486,6 +2005,30 @@
 (global_label "GND" (shape input) (at 137.16 143.51 90) (effects (font (size 1.0 1.0)) (justify left)) (uuid "a100ca3d-6e34-5215-a548-d0d8b40826b5"))
 (wire (pts (xy 137.16 153.67) (xy 137.16 156.21)) (stroke (width 0) (type default)) (uuid "1e1c3ec1-e7c8-5a98-bd31-71ec12fdd9cb"))
 (label "DB9_9" (at 137.16 156.21 270) (effects (font (size 1.0 1.0)) (justify right)) (uuid "638976ce-7971-519f-9a66-03d9546c3f4f"))
+(symbol (lib_id "Device:R") (at 198.12 149.86 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4acce9b6-37db-550c-b4aa-db4ad37b6b18") (property "Reference" "R18" (at 200.72 148.56 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "1k" (at 200.72 151.16 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 198.12 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 198.12 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 198.12 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid "24a75c64-f653-5841-bad4-6d70d7f64ab9"))(pin "2" (uuid "f1942e3f-f9bc-56cd-b9a8-7de888a1a6f3"))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "R18") (unit 1)))))
+(wire (pts (xy 198.12 146.05) (xy 198.12 143.51)) (stroke (width 0) (type default)) (uuid "d0a0caef-5499-5039-9d0f-512e890affc2"))
+(label "D_14" (at 198.12 143.51 90) (effects (font (size 1.0 1.0)) (justify left)) (uuid "e2343809-cf5e-531e-b8a5-5bba263a4851"))
+(wire (pts (xy 198.12 153.67) (xy 198.12 156.21)) (stroke (width 0) (type default)) (uuid "2eb3096f-b680-57dd-b824-aa69a499f466"))
+(label "LED_R" (at 198.12 156.21 270) (effects (font (size 1.0 1.0)) (justify right)) (uuid "160d7272-7347-5004-b0ac-3b6a2e4a5e7f"))
+(symbol (lib_id "Device:R") (at 182.88 149.86 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "98a1f9a7-8966-5eb2-ac4f-23e368c4096d") (property "Reference" "R17" (at 185.48 148.56 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "1k" (at 185.48 151.16 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 182.88 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 182.88 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 182.88 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid "09971f64-2adb-55f8-8d15-c8a47c2429bd"))(pin "2" (uuid "85e7cb1b-e790-5f72-aae2-17261b9d4838"))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "R17") (unit 1)))))
+(wire (pts (xy 182.88 146.05) (xy 182.88 143.51)) (stroke (width 0) (type default)) (uuid "86e27a13-d3c9-552a-9546-9eb10d405ecf"))
+(label "D_16" (at 182.88 143.51 90) (effects (font (size 1.0 1.0)) (justify left)) (uuid "e5207b1e-ec23-50cd-b8b0-1a498a298282"))
+(wire (pts (xy 182.88 153.67) (xy 182.88 156.21)) (stroke (width 0) (type default)) (uuid "44214b1b-110f-5917-8851-e50ac80b5803"))
+(label "LED_B" (at 182.88 156.21 270) (effects (font (size 1.0 1.0)) (justify right)) (uuid "96d20e28-c89f-5c03-8fe0-eb998b07db5a"))
+(symbol (lib_id "Device:R") (at 213.36 149.86 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "1ca60c3d-130d-5c57-8fe1-bb55edd276cd") (property "Reference" "R19" (at 215.96 148.56 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Value" "1k" (at 215.96 151.16 0) (effects (font (size 1.27 1.27)) (justify left)))(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder" (at 213.36 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 213.36 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 213.36 149.86 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid "6206bb24-9b5b-59ef-b292-b64898d2086f"))(pin "2" (uuid "95c60ca3-a629-5d4a-8654-cf1bcbf543df"))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "R19") (unit 1)))))
+(wire (pts (xy 213.36 146.05) (xy 213.36 143.51)) (stroke (width 0) (type default)) (uuid "ac3d09c7-b494-5937-8af8-2c99f4445732"))
+(label "D_15" (at 213.36 143.51 90) (effects (font (size 1.0 1.0)) (justify left)) (uuid "219e746f-b76a-5bc2-bc91-965647bd47bb"))
+(wire (pts (xy 213.36 153.67) (xy 213.36 156.21)) (stroke (width 0) (type default)) (uuid "87daee06-4b13-5fec-921d-77d9ee887d27"))
+(label "LED_G" (at 213.36 156.21 270) (effects (font (size 1.0 1.0)) (justify right)) (uuid "312dd3d5-2a93-56cd-a47e-64e887145897"))
+(symbol (lib_id "Device:LED_RKGB") (at 243.84 147.32 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f94b3c34-51bb-5061-b940-accdd754503b") (property "Reference" "D1" (at 243.84 134.32 0) (effects (font (size 1.27 1.27))))(property "Value" "RGB CC" (at 243.84 136.32 0) (effects (font (size 1.27 1.27))))(property "Footprint" "LED_THT:LED_D5.0mm-4_RGB_Staggered_Pins" (at 243.84 147.32 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 243.84 147.32 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 243.84 147.32 0) (effects (font (size 1.27 1.27)) (hide yes)))(pin "1" (uuid "66cd6820-28eb-542c-890f-dbc48eca1533"))(pin "2" (uuid "fd3c37ad-85dd-5c1f-bb89-68c55bbf86b5"))(pin "3" (uuid "721d9887-c8cd-54f7-ade1-3410937ca5c4"))(pin "4" (uuid "f2baf6ae-59e6-51b7-8bd7-cc84eca694f0"))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "D1") (unit 1)))))
+(wire (pts (xy 248.92 142.24) (xy 248.92 139.70)) (stroke (width 0) (type default)) (uuid "4dab7cb4-5976-572f-a4df-c6a717806bd2"))
+(label "LED_R" (at 248.92 139.70 90) (effects (font (size 1.0 1.0)) (justify left)) (uuid "dc9ca742-ca63-5c64-96f3-f31818d3a918"))
+(wire (pts (xy 238.76 147.32) (xy 234.95 147.32)) (stroke (width 0) (type default)) (uuid "d8fd7d49-40a5-5179-8cd8-61080ad5cdb6"))
+(global_label "GND" (shape input) (at 234.95 147.32 180) (effects (font (size 1.0 1.0)) (justify right)) (uuid "8a7a015f-ecce-58a0-8efb-49fb4263ecf1"))
+(wire (pts (xy 248.92 147.32) (xy 252.73 147.32)) (stroke (width 0) (type default)) (uuid "74f449bb-6c25-51e7-8e9a-fd7c8ef9f613"))
+(label "LED_G" (at 252.73 147.32 0) (effects (font (size 1.0 1.0)) (justify left)) (uuid "9a1b62d1-ac3d-5d4a-b79c-9e75d743f5d6"))
+(wire (pts (xy 248.92 152.40) (xy 248.92 154.94)) (stroke (width 0) (type default)) (uuid "c9bfcf57-32e1-563e-91c0-9c4d2cd0fa13"))
+(label "LED_B" (at 248.92 154.94 270) (effects (font (size 1.0 1.0)) (justify right)) (uuid "1548681e-4901-5ec0-9df0-fdd7b4c94ea2"))
 (symbol (lib_id "Mechanical:MountingHole") (at 210.82 127.00 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "84285254-6a78-50eb-a782-34b4999664fb") (property "Reference" "H1" (at 210.82 122.00 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 210.82 132.00 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 210.82 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 210.82 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 210.82 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "H1") (unit 1)))))
 (symbol (lib_id "Mechanical:MountingHole") (at 223.52 127.00 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "7cae5d02-8103-56fa-a13d-abb3b34bd700") (property "Reference" "H2" (at 223.52 122.00 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 223.52 132.00 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 223.52 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 223.52 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 223.52 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "H2") (unit 1)))))
 (symbol (lib_id "Mechanical:MountingHole") (at 236.22 127.00 0) (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no) (uuid "7bf82c99-cbb5-503d-8941-dfccf3405a42") (property "Reference" "H3" (at 236.22 122.00 0) (effects (font (size 1.27 1.27))))(property "Value" "M3" (at 236.22 132.00 0) (effects (font (size 1.27 1.27))))(property "Footprint" "MountingHole:MountingHole_3.2mm_M3" (at 236.22 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Datasheet" "" (at 236.22 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(property "Description" "" (at 236.22 127.00 0) (effects (font (size 1.27 1.27)) (hide yes)))(instances (project "tester-joystick-mouse" (path "/e6895901-4afd-5ce3-b4ce-5aad1fc15de8" (reference "H3") (unit 1)))))
@@ -1495,13 +2038,16 @@
 (label "D_10" (at 132.08 46.99 180) (effects (font (size 1.0 1.0)) (justify right)) (uuid "aa1e87cb-1750-53b9-ba78-931380727b18"))
 (wire (pts (xy 161.29 46.99) (xy 165.10 46.99)) (stroke (width 0) (type default)) (uuid "d465c9d7-a607-5dfc-9eb5-7112ec65a56a"))
 (label "D_9" (at 165.10 46.99 0) (effects (font (size 1.0 1.0)) (justify left)) (uuid "2e6d16a3-75c3-51fa-a2ec-786f2c88cbef"))
-(no_connect (at 135.89 49.53) (uuid "51a85cb9-d035-5b4d-954a-3984ae6662ba"))
+(wire (pts (xy 135.89 49.53) (xy 132.08 49.53)) (stroke (width 0) (type default)) (uuid "46f2eff9-5a06-5dde-811c-8f351f309c70"))
+(label "D_16" (at 132.08 49.53 180) (effects (font (size 1.0 1.0)) (justify right)) (uuid "08469551-8e0d-53b5-8dac-5626134108cd"))
 (wire (pts (xy 161.29 49.53) (xy 165.10 49.53)) (stroke (width 0) (type default)) (uuid "66ad1685-2e07-5e6d-b774-e7f6c9c48221"))
 (label "D_8" (at 165.10 49.53 0) (effects (font (size 1.0 1.0)) (justify left)) (uuid "269e42ab-30ac-5fe7-9dde-588b4cdaef98"))
-(no_connect (at 135.89 52.07) (uuid "32078060-047e-54a5-9917-a24576cb8ad4"))
+(wire (pts (xy 135.89 52.07) (xy 132.08 52.07)) (stroke (width 0) (type default)) (uuid "d8f4cc8d-616a-5fce-bfb7-39e71dff1262"))
+(label "D_14" (at 132.08 52.07 180) (effects (font (size 1.0 1.0)) (justify right)) (uuid "1a2684db-25d6-5f47-80f0-03431433c552"))
 (wire (pts (xy 161.29 52.07) (xy 165.10 52.07)) (stroke (width 0) (type default)) (uuid "377040c2-3ada-52e8-8df7-4aa8f73fde8c"))
 (label "D_7" (at 165.10 52.07 0) (effects (font (size 1.0 1.0)) (justify left)) (uuid "b5e99b89-d589-5399-999f-13a5017c7803"))
-(no_connect (at 135.89 54.61) (uuid "d9a7a3f9-e884-5559-9885-631d36536f97"))
+(wire (pts (xy 135.89 54.61) (xy 132.08 54.61)) (stroke (width 0) (type default)) (uuid "edbf2de0-75b1-5e8b-a2d5-f43d901b8589"))
+(label "D_15" (at 132.08 54.61 180) (effects (font (size 1.0 1.0)) (justify right)) (uuid "69d476b8-d173-500c-9be4-6bdda3504b54"))
 (wire (pts (xy 161.29 54.61) (xy 165.10 54.61)) (stroke (width 0) (type default)) (uuid "2eca57f3-4b01-55cf-bfc7-08d02880df1a"))
 (label "D_6" (at 165.10 54.61 0) (effects (font (size 1.0 1.0)) (justify left)) (uuid "b300a644-023f-58b2-8b88-a3646aa7740b"))
 (wire (pts (xy 135.89 57.15) (xy 132.08 57.15)) (stroke (width 0) (type default)) (uuid "bf8ab29c-5f18-5eb5-bb2b-58a4960f75cf"))
