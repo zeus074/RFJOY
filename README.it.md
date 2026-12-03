@@ -1,0 +1,81 @@
+<p align="center"><a href="README.md">English</a> · <b>Italiano</b></p>
+
+# RFJOY - tester per joystick e mouse retro
+
+**RFJOY** trasforma un **Arduino Pro Micro** (ATmega32U4, 5 V) in un tester USB per **joystick, paddle, pad e mouse** retro con la spina DB9.
+Si usa **da una pagina web** con Web Serial (Chrome o Edge sul computer): niente driver e niente programmi da installare.
+
+### → [Apri il tester: retrofixer.it/tester-joystick-mouse](https://retrofixer.it/tester-joystick-mouse/)
+
+<p align="center"><img src="docs/images/tester-page.png" width="820" alt="La pagina del tester con un mouse Amiga"></p>
+<p align="center"><sub>La pagina con un mouse Amiga simulato.</sub></p>
+
+## Cosa prova
+
+| Dispositivo | Stato |
+|---|---|
+| Joystick C64 / Atari, anche con autofire | provato sul vero |
+| Quickshot multi-sistema (modi C64, Amstrad e MSX) | provato sul vero |
+| Controller Vectrex, paddle C64 | provati sul vero |
+| Mouse Amiga e Atari ST | provati sul vero |
+| Mouse C64 1351, proporzionale e modo joystick | provato sul vero |
+| Mouse MSX | provato sul vero |
+| Pad Mega Drive (3 e 6 tasti) e Master System | solo simulati |
+| Joystick a 5 pulsanti ([progetto di crystalct](https://github.com/crystalct/5plusbuttonsJoystick/)) | solo simulato |
+| Mouse Apple (Mac 128K/512K/Plus, IIc, IIe), con adattatore | solo simulato |
+
+Joystick sconosciuto? Il modo **Automatico** trova il comune e propone le macchine compatibili. La pagina segnala anche contatti sempre chiusi,
+rimbalzi, collegamenti inattesi, contatti sporchi (in kΩ) e salti dei potenziometri. I mouse ADB non sono supportati.
+
+## Hardware
+
+Ogni piedino del DB9 va a un piedino del Pro Micro attraverso la sua resistenza da **470 Ω** (da 470 Ω a 1 kΩ): un joystick sbagliato o in corto vede solo pochi mA.
+
+| DB9 (maschio) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|
+| Pro Micro | 4 | 6 | 8 | 9 | A0 | A1 | 10 | A2 | A3 |
+
+**Per i mouse** (facoltativo) quattro transistor danno +5 V e massa veri, ognuno comandato attraverso 1 kΩ:
+
+| Pro Micro | Transistor | Emettitore | Collettore |
+|---|---|---|---|
+| D2 | BC327 | +5 V attraverso 10 Ω | DB9 7 |
+| D3 | BC327 | +5 V attraverso 10 Ω | DB9 5 |
+| D5 | BC337 | GND | DB9 8 |
+| D7 | BC337 | GND | DB9 9 |
+
+L'alimentazione si accende solo se scegli un mouse e spunti la casella, e il firmware la spegne se la tensione sul piedino alimentato cala.
+Per il 1351 servono anche **1 nF** tra il piedino 9 del DB9 e GND e tra il piedino 5 e GND.
+
+### PCB
+
+<p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, sopra"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, sotto"></p>
+
+[`hardware/kicad`](hardware/kicad): progetto KiCad 10, 45 × 60 mm, due facce, [schema](hardware/kicad/schema.pdf), [componenti](hardware/kicad/bom.csv) e
+[gerber](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC senza errori. **La versione 1.0 non è ancora stata prodotta**: le prove qui sopra sono fatte su una scheda cablata a mano. Prima di ordinare controlla:
+
+- il DB9: maschio, ad angolo, 2,84 mm tra le file;
+- il Pro Micro: 15,24 mm tra le file, USB a filo del bordo;
+- i transistor: piedini C-B-E, lato piatto verso il Pro Micro.
+
+R14 (10 Ω): meglio una 1206 da 0,5 W.
+
+### Custodia
+
+<p align="center"><img src="docs/images/case-exploded.png" width="400" alt="Custodia esplosa"> <img src="docs/images/case.png" width="400" alt="Custodia chiusa"></p>
+
+[`hardware/case`](hardware/case): STEP (modificabile in Fusion 360), STL e sorgente CadQuery. Due versioni: **basso** (Pro Micro saldato sui suoi pin) e
+**zoccolo** (Pro Micro su strip femmina da 8,5 mm). Quattro viti autofilettanti M3 × 10 o M3 × 12 da sotto. Controllata con il modello 3D della scheda, **non ancora stampata**.
+
+## Installare il firmware
+
+Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.4.hex`](hex) con un programma AVR109,
+o apri [`firmware/rfjoy`](firmware/rfjoy) nell'IDE di Arduino (scheda *Arduino Leonardo*).
+
+## Protocollo
+
+Righe di testo sulla seriale USB; i comandi sono descritti in testa a [`rfjoy.ino`](firmware/rfjoy/rfjoy.ino).
+
+## Licenza
+
+[GPL-3.0](LICENSE). Un progetto [RetroFixer](https://retrofixer.it/). I pinout dei joystick di 25 macchine: [retrofixer.it/joystick-retro](https://retrofixer.it/joystick-retro/).
