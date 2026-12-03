@@ -23,6 +23,8 @@ Si usa **da una pagina web** con Web Serial (Chrome o Edge sul computer): niente
 | Pad Mega Drive (3 e 6 tasti) e Master System | solo simulati |
 | Joystick a 5 pulsanti ([progetto di crystalct](https://github.com/crystalct/5plusbuttonsJoystick/)) | solo simulato |
 | Mouse Apple (Mac 128K/512K/Plus, IIc, IIe), con adattatore | solo simulato |
+| Mouse PC PS/2 (anche rotella), con adattatore | novità della 1.5, solo simulato |
+| Mouse PC seriale (Microsoft, Logitech, Mouse Systems), con adattatore | novità della 1.5, solo simulato; è fatto per 6-15 V, il tester ne dà 5 |
 
 Joystick sconosciuto? Il modo **Automatico** trova il comune e propone le macchine compatibili. La pagina segnala anche contatti sempre chiusi,
 rimbalzi, collegamenti inattesi, contatti sporchi (in kΩ) e salti dei potenziometri. I mouse ADB non sono supportati.
@@ -47,6 +49,14 @@ Ogni piedino del DB9 va a un piedino del Pro Micro attraverso la sua resistenza 
 L'alimentazione si accende solo se scegli un mouse e spunti la casella, e il firmware la spegne se la tensione sul piedino alimentato cala.
 Per il 1351 servono anche **1 nF** tra il piedino 9 del DB9 e GND e tra il piedino 5 e GND.
 
+### Adattatori
+
+| Mouse | Adattatore (piedino del mouse → piedino DB9 del tester) |
+|---|---|
+| Apple M0100 / IIc / IIe | 2→7, 3→8, 5→1, 4→2, 9→3, 8→4, 7→6 |
+| PS/2 (mini-DIN 6) | 4 (+5 V)→7, 3 (GND)→8, 5 (CLOCK)→3, 1 (DATA)→4 |
+| Seriale (DB9) | 7 e 4 (RTS, DTR)→7, 5 e 3 (GND, TXD)→8, 2 (RXD)→6. Non infilarlo direttamente |
+
 ### PCB
 
 <p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, sopra"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, sotto"></p>
@@ -69,7 +79,7 @@ R14 (10 Ω): meglio una 1206 da 0,5 W.
 
 ## Installare il firmware
 
-Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.4.hex`](hex) con un programma AVR109,
+Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.5.hex`](hex) con un programma AVR109,
 o apri [`firmware/rfjoy`](firmware/rfjoy) nell'IDE di Arduino (scheda *Arduino Leonardo*).
 
 ## Protocollo
