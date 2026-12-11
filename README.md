@@ -67,7 +67,7 @@ The blinks at start-up tell the saved type:
 | 5 | | 3 buttons, powered autofire | Apple |
 | 6 | | | PS/2 |
 
-If your LED has green and blue swapped, swap them from the page. Not yet tested on a real board.
+The pins must be in R K G B order (check with the page's test buttons). Tested on PCB 1.1: in 1.7 yellow looked green, because the green die is much brighter; since 1.8 the green is on only 1 ms in 8 while showing yellow.
 
 ### Adapters
 
@@ -83,7 +83,7 @@ If your LED has green and blue swapped, swap them from the page. Not yet tested 
 <p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, top"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, bottom"></p>
 
 [`hardware/kicad`](hardware/kicad): KiCad 10 project, 45 × 60 mm, two layers, [schematic](hardware/kicad/schema.pdf), [BOM](hardware/kicad/bom.csv) and
-[gerbers](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC clean. **Version 1.1 (with the LED) has not been manufactured yet**: the tests above were done on a hand-wired board. Before ordering, check:
+[gerbers](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC clean. **Version 1.1 (with the LED) has been manufactured and works.** Before ordering, check:
 
 - the DB9: male, right angle, 2.84 mm between the rows;
 - the Pro Micro: 15.24 mm between the pin rows, USB flush with the board edge;
@@ -100,7 +100,7 @@ R14 (10 Ω): a 0.5 W 1206 is recommended.
 
 ## Install the firmware
 
-From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v1.7.hex`](hex) with any AVR109 tool,
+From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v1.8.hex`](hex) with any AVR109 tool,
 or open [`firmware/rfjoy`](firmware/rfjoy) in the Arduino IDE (board *Arduino Leonardo*).
 
 Command-line build:
