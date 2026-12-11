@@ -5,7 +5,7 @@ PX, PY, PT = 45.0, 60.0, 1.6
 HOLES = [(3.0, 51.5), (42.0, 51.5), (3.9, 3.9), (41.1, 3.9)]
 LED = (35.45, 60 - 50.15)                              # centro del LED D1 (PCB rev 1.1)
 CL, WALL, FRONT, REAR = 0.5, 2.2, 1.6, 2.2          # gioco laterale, pareti, parete DB9, parete USB
-FC, RC = 0.3, 1.3                                    # gioco davanti (DB9) e dietro (la presa USB sporge 1 mm)
+FC, RC = 0.3, 4.5                                    # gioco davanti (DB9) e dietro: il Pro Micro esce ~1 mm dal PCB, la parete parte 1 mm oltre la vecchia (1,3 + 2,2 + 1)
 FLOOR, ROOF, BELOW = 2.0, 2.0, 4.6                   # fondo, tetto, spazio sotto il PCB
 SPLIT = PT + 6.3                                     # piano di divisione: centro del DB9
 LIP, LIPT, GAP = 1.6, 0.8, 0.2
@@ -48,7 +48,7 @@ board = cq.importers.importStep('../kicad/scheda.step').translate((0, PY, 0))
 for name, z in (('basso', False), ('zoccolo', True)):
     base, lid = make(z)
     usbz = PT + (8.5 if z else 0) + 2.54
-    prom = box(PX / 2 - 9.15, PX / 2 + 9.15, 0, 33, usbz, usbz + 1.6).union(box(PX / 2 - 4, PX / 2 + 4, -1, 6, usbz + 1.6, usbz + 4.2))
+    prom = box(PX / 2 - 9.15, PX / 2 + 9.15, -1.2, 31.8, usbz, usbz + 1.6).union(box(PX / 2 - 4, PX / 2 + 4, -2.2, 4.8, usbz + 1.6, usbz + 4.2))   # sporge ~1 mm come sulla scheda vera
     for n, s in (('base', base), ('coperchio', lid)):
         assert s.val().isValid() and len(s.solids().vals()) == 1, (name, n, len(s.solids().vals()))
         hit = sum(q.Volume() for b in (board, prom) for v in b.solids().vals() for q in [cq.Workplane(v).intersect(s).val()] if hasattr(q, 'Volume'))

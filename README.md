@@ -96,7 +96,7 @@ R14 (10 Ω): a 0.5 W 1206 is recommended.
 <p align="center"><img src="docs/images/case-exploded.png" width="400" alt="Case, exploded"> <img src="docs/images/case.png" width="400" alt="Case, closed"></p>
 
 [`hardware/case`](hardware/case): STEP (editable in Fusion 360), STL and the CadQuery source. Two versions: **basso** (Pro Micro soldered on its pin headers) and
-**zoccolo** (Pro Micro on female headers, 8.5 mm). Four M3 × 10 or M3 × 12 self-tapping screws from below. Checked against the 3D board, **not printed yet**.
+**zoccolo** (Pro Micro on female headers, 8.5 mm). Four M3 × 10 or M3 × 12 self-tapping screws from below. The first print (zoccolo version) showed that the Pro Micro sticks out about 1 mm past the PCB edge and did not fit past the USB-side wall: the inner wall is now 3.2 mm further back (the case is 3.2 mm longer). Checked against the 3D board, **this version has not been printed yet**.
 
 ## Install the firmware
 

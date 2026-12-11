@@ -96,7 +96,7 @@ R14 (10 Ω): meglio una 1206 da 0,5 W.
 <p align="center"><img src="docs/images/case-exploded.png" width="400" alt="Custodia esplosa"> <img src="docs/images/case.png" width="400" alt="Custodia chiusa"></p>
 
 [`hardware/case`](hardware/case): STEP (modificabile in Fusion 360), STL e sorgente CadQuery. Due versioni: **basso** (Pro Micro saldato sui suoi pin) e
-**zoccolo** (Pro Micro su strip femmina da 8,5 mm). Quattro viti autofilettanti M3 × 10 o M3 × 12 da sotto. Controllata con il modello 3D della scheda, **non ancora stampata**.
+**zoccolo** (Pro Micro su strip femmina da 8,5 mm). Quattro viti autofilettanti M3 × 10 o M3 × 12 da sotto. La prima stampa (versione zoccolo) ha mostrato che il Pro Micro sporge circa 1 mm dal bordo del PCB e non entrava nella parete lato USB: ora la parete interna è 3,2 mm più indietro (la custodia è più lunga di 3,2 mm). Controllata con il modello 3D della scheda, **questa versione non è ancora stata stampata**.
 
 ## Installare il firmware
 
