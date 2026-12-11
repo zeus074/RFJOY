@@ -3,7 +3,7 @@
 # RFJOY - tester per joystick e mouse retro
 
 **RFJOY** trasforma un **Arduino Pro Micro** (ATmega32U4, 5 V) in un tester USB per **joystick, paddle, pad e mouse** retro con la spina DB9.
-Si usa **da una pagina web** con Web Serial (Chrome o Edge sul computer): niente driver e niente programmi da installare.
+Si usa **da una pagina web** con Web Serial (Chrome, Edge o Firefox 151+ sul computer): niente driver e niente programmi da installare.
 
 ### → [Apri il tester: retrofixer.it/tester-joystick-mouse](https://retrofixer.it/tester-joystick-mouse/)
 
