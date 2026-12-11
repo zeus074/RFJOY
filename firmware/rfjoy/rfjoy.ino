@@ -64,7 +64,7 @@
  *      straight from PINF (DE-9 pin 9 = A3 = PF4, pin 5 = A0 = PF7).
  * 1.4: "R" mode for MSX mice.
  * 1.7: optional RGB LED (common cathode) on pins 14 (red), 15 (green), 16 (blue), 1 kOhm each. Green: joystick, no +5 V;
- *      yellow: joystick, +5 V through the resistors; blue: direct +5 V on the DE-9 (mouse); white: page connected;
+ *      purple (2.1, was yellow): joystick, +5 V through the resistors; blue: direct +5 V on the DE-9 (mouse); white: page connected;
  *      red: short, power removed. At start-up it blinks (twice the same count) to tell the saved type.
  * 1.8: yellow looked green on a real board (the green die is much brighter with the same 1 kOhm): in yellow the green
  *      is on 1 ms in 8 (Timer0 compare B, ~122 Hz).
@@ -73,6 +73,8 @@
  * 2.0: no swap at all: the LED must match the silkscreen R K G B (with an R K B G LED, cross the G and B legs).
  *      The swap saved by 1.7/1.9 is cleared at start-up.
  * 2.1: the pin order is chosen from the page (R K G B or R K B G, the saved one is shown), no toggle; 1.7/1.9 settings are kept.
+ *      "+5 V through the resistors" is purple (red + blue, full brightness): on a real board red and green never looked
+ *      yellow, red and blue mix well. The green dimming of 1.8 is gone.
  * 1.6: USB joystick and mouse (HID) while the serial port is closed; configuration in EEPROM.
  * 1.5: "K" (PS/2, pin change interrupt) and "U" (serial, Timer3 at 9600 Hz) modes for PC mice.
  *
@@ -99,7 +101,7 @@ unsigned long last = 0;
 
 const uint8_t LED_R = 14, LED_G = 15, LED_B = 16;
 const int EE_SWAP = 200;                 // EEPROM: 1 = green and blue swapped (R K B G LED)
-volatile uint8_t ledNow = 255, ledGbit = _BV(1);   // PORTB bit of the pin that drives green: PB1 = 15, PB2 = 16
+uint8_t ledNow = 255;
 uint8_t ledBase = 0, ledN = 0, ledTest = 0;
 bool ledSwap = false, ledShort = false;
 unsigned long ledT = 0, ledTestT = 0;
@@ -111,14 +113,8 @@ void ledSet(uint8_t c) {
   digitalWrite(LED_R, c & 1 ? HIGH : LOW); digitalWrite(LED_G, c & 2 ? HIGH : LOW); digitalWrite(LED_B, c & 4 ? HIGH : LOW);
 }
 
-// yellow: green only 1 ms in 8, or it hides the red
-ISR(TIMER0_COMPB_vect) {
-  static uint8_t k;
-  if (ledNow == 3) { if (++k & 7) PORTB &= ~ledGbit; else PORTB |= ledGbit; }
-}
-
 void ledSwapSet(bool s) {
-  ledSwap = s; ledGbit = s ? _BV(2) : _BV(1); EEPROM.update(EE_SWAP, s ? 1 : 0); ledNow = 255;
+  ledSwap = s; EEPROM.update(EE_SWAP, s ? 1 : 0); ledNow = 255;
 }
 
 void ledBlink(uint8_t c, uint8_t n) { ledBase = c; ledN = n; ledT = millis(); }
@@ -542,7 +538,7 @@ uint8_t cfgColor() {
   if (cfg.cmd[0] == 'Z') return 0;
   if (cfg.cmd[0] != 'D') return 4;       // mouse: direct +5 V
   uint8_t k = cfg.map[M_FL] & 3;
-  return cmdArg() || k == 1 || k == 2 ? 3 : 2;
+  return cmdArg() || k == 1 || k == 2 ? 5 : 2;   // purple (red + blue) or green
 }
 
 void ledCfg() { ledBlink(cfgColor(), cfg.map[M_FL] >> 5); }
@@ -793,9 +789,8 @@ void setup() {
   digitalWrite(PW_G8, LOW);  digitalWrite(PW_G9, LOW);  pinMode(PW_G8, OUTPUT); pinMode(PW_G9, OUTPUT);
   allInputs();
   pinMode(LED_R, OUTPUT); pinMode(LED_G, OUTPUT); pinMode(LED_B, OUTPUT);
-  ledSwap = EEPROM.read(EE_SWAP) == 1; ledGbit = ledSwap ? _BV(2) : _BV(1);
+  ledSwap = EEPROM.read(EE_SWAP) == 1;
   ledSet(0);
-  OCR0B = 128; TIMSK0 |= _BV(OCIE0B);   // Timer0 runs millis(); compare B is free (pin 3 is not PWM here)
   cfgLoad();
   Serial.begin(115200);
 }

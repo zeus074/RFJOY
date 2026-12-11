@@ -55,10 +55,10 @@ L'alimentazione si accende solo se scegli un mouse e spunti la casella, e il fir
 Per il 1351 servono anche **1 nF** tra il piedino 9 del DB9 e GND e tra il piedino 5 e GND.
 
 **LED di stato** (facoltativo, firmware 1.7): un RGB da 5 mm a fori passanti, diffuso, a **catodo comune** (catodo a GND), con 1 kΩ per colore: rosso sul 14, verde sul 15, blu sul 16.
-Verde = joystick senza +5 V, giallo = +5 V attraverso le resistenze, blu = +5 V diretto (mouse), bianco = pagina collegata, rosso = corto, spento = non fa da joystick.
+Verde = joystick senza +5 V, viola = +5 V attraverso le resistenze, blu = +5 V diretto (mouse), bianco = pagina collegata, rosso = corto, spento = non fa da joystick.
 I lampeggi all'avvio dicono il tipo salvato:
 
-| Lampeggi | Verde | Giallo | Blu |
+| Lampeggi | Verde | Viola | Blu |
 |---|---|---|---|
 | 1 | C64, Atari, Amiga, ST, Amstrad | MSX | Amiga, Acorn |
 | 2 | paddle | Master System | Atari ST |
@@ -67,7 +67,7 @@ I lampeggi all'avvio dicono il tipo salvato:
 | 5 | | 3 tasti, autofire alimentato | Apple |
 | 6 | | | PS/2 |
 
-I piedini vanno nell'ordine R K G B; esistono anche LED R K B G: dalla pagina scegli «LED R K G B» o «LED R K B G» (firmware 2.1, salvato nella scheda; il pulsante evidenziato è l'ordine attuale). Provato sul PCB 1.1: nella 1.7 il giallo sembrava verde, perché il verde è molto più luminoso; dalla 1.8, quando fa giallo, il verde resta acceso solo 1 ms su 8.
+I piedini vanno nell'ordine R K G B; esistono anche LED R K B G: dalla pagina scegli «LED R K G B» o «LED R K B G» (firmware 2.1, salvato nella scheda; il pulsante evidenziato è l'ordine attuale). Provato sul PCB 1.1: rosso e verde insieme non sembravano mai giallo, perciò dalla 2.1 il «+5 V attraverso le resistenze» è viola (rosso + blu), che si miscela meglio.
 
 ### Adattatori
 

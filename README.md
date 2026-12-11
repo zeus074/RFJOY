@@ -55,10 +55,10 @@ The power only comes on when you pick a mouse and tick the box, and the firmware
 The 1351 also needs **1 nF** from DB9 pin 9 to GND and from pin 5 to GND.
 
 **Status LED** (optional, firmware 1.7): a 5 mm through-hole diffused **common cathode** RGB (cathode to GND), 1 kΩ per colour: red on 14, green on 15, blue on 16.
-Green = joystick without +5 V, yellow = +5 V through the resistors, blue = direct +5 V (mouse), white = page connected, red = short, off = not acting as a joystick.
+Green = joystick without +5 V, purple = +5 V through the resistors, blue = direct +5 V (mouse), white = page connected, red = short, off = not acting as a joystick.
 The blinks at start-up tell the saved type:
 
-| Blinks | Green | Yellow | Blue |
+| Blinks | Green | Purple | Blue |
 |---|---|---|---|
 | 1 | C64, Atari, Amiga, ST, Amstrad | MSX | Amiga, Acorn |
 | 2 | paddles | Master System | Atari ST |
@@ -67,7 +67,7 @@ The blinks at start-up tell the saved type:
 | 5 | | 3 buttons, powered autofire | Apple |
 | 6 | | | PS/2 |
 
-Pins go in R K G B order; R K B G LEDs exist too: pick «LED R K G B» or «LED R K B G» on the page (firmware 2.1, saved in the board; the highlighted button is the current order). Tested on PCB 1.1: in 1.7 yellow looked green, because the green die is much brighter; since 1.8 the green is on only 1 ms in 8 while showing yellow.
+Pins go in R K G B order; R K B G LEDs exist too: pick «LED R K G B» or «LED R K B G» on the page (firmware 2.1, saved in the board; the highlighted button is the current order). Tested on PCB 1.1: red and green together never looked yellow, so since 2.1 «+5 V through the resistors» is purple (red + blue), which mixes better.
 
 ### Adapters
 
