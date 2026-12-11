@@ -10,7 +10,7 @@ with a DB9 plug. It is driven **from a web page** through Web Serial (Chrome or 
 <p align="center"><img src="docs/images/tester-page.png" width="820" alt="The tester page with an Amiga mouse"></p>
 <p align="center"><sub>The page with a simulated Amiga mouse.</sub></p>
 
-## USB joystick for the PC (firmware 1.6)
+## USB joystick for the PC (firmware 2.1)
 
 While the page is not connected the board is a USB (HID) joystick for emulators and games; when the page connects it is the tester. By default it reads switch joysticks with the common on pin 8, no +5 V. Other types (MSX, Mega Drive, Vectrex, paddles, mice...) are saved from the page and stay in EEPROM. **Not yet tested on a real board.**
 

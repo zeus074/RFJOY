@@ -32,7 +32,8 @@
  *   U pw                       -> serial PC mouse (1.5), mouse output on DE-9 pin 6 (adapter needed), 1200 baud, RS-232 polarity
  *                                 (high = space). Streams every 10 ms "U st [bb ..]": st 0 = off/starting, 1 = running, then the
  *                                 bytes received (bit 7 is the stop bit for 7N1 mice).
- *   G                          -> "G id": saved USB joystick configuration (1.6), "-" = default
+ *   G                          -> "G id p": saved USB joystick configuration (1.6), "-" = default; p (2.1) = +5 V on the
+ *                                 DE-9: 0 none, 1 through the resistors, 2 direct (mouse)
  *   W map id cmd               -> save it (1.6) and answer "G id". map: 12 hex bytes = DE-9 pins of up, down, left, right,
  *                                 buttons 1-4 (0 = none), analog X pin, analog Y pin, potentiometer (value * 10 kOhm against
  *                                 the pull-up, 0 = voltage), flags (bits 0-1: 0 pins, 1 Mega Drive, 2 three-button joystick
@@ -503,7 +504,6 @@ void cfgLoad() {
   if (cfg.magic != MAGIC || cfg.sum != cfgSum()) cfgDefault();
 }
 
-void cfgReply() { Serial.print(F("G ")); Serial.print(cfg.id); Serial.print('\n'); }
 
 bool cfgParse(char *p) {                 // "map id cmd"
   Cfg old = cfg;
@@ -539,6 +539,11 @@ uint8_t cfgColor() {
   if (cfg.cmd[0] != 'D') return 4;       // mouse: direct +5 V
   uint8_t k = cfg.map[M_FL] & 3;
   return cmdArg() || k == 1 || k == 2 ? 5 : 2;   // purple (red + blue) or green
+}
+
+void cfgReply() {
+  uint8_t c = cfgColor();
+  Serial.print(F("G ")); Serial.print(cfg.id); Serial.print(' '); Serial.print(c == 5 ? '1' : c == 4 ? '2' : '0'); Serial.print('\n');
 }
 
 void ledCfg() { ledBlink(cfgColor(), cfg.map[M_FL] >> 5); }
