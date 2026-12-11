@@ -12,7 +12,7 @@
  *   Pro Micro pin: 4   6   8   9   A0   A1   10   A2   A3     (all of them can be read by the ADC)
  *
  * Protocol (USB serial, text lines, hex numbers; masks have bit 0 = DE-9 pin 1 ... bit 8 = pin 9):
- *   I                          -> "RFJOY 1.8"
+ *   I                          -> "RFJOY 1.9"
  *   P pw pu                    -> SID mode (1.3), for the C64 1351 mouse. Like the C64's SID, every ~520 us
  *                                 (512 cycles of a PAL C64) the POT lines (DE-9 pins 9 and 5) are pulled low for
  *                                 ~260 us, then released, and the time until each line goes high is measured (in
@@ -39,7 +39,8 @@
  *                                 with pin 7 toggled; bit 2 invert X, bit 3 invert Y, bit 4: joystick read in Q mode, bits 5-7: LED blinks).
  *                                 id: up to 11 characters. cmd: a D, Q, P, R or K command, or Z = do nothing.
  *   X                          -> erase the saved configuration (1.6), back to the default one; answers "G -"
- *   L n                        -> LED test (1.7): n = colour bits (1 red, 2 green, 4 blue) for 3 s. Answers "L 0".
+ *   L n                        -> LED test (1.7): n = colour bits (1 red, 2 green, 4 blue) for 3 s, 8 = swap green and blue
+ *                                 (saved in EEPROM; for LEDs with the R K B G pin order). Answers "L s" (s = 1 if swapped).
  *   Z                          -> idle: every pin high impedance
  *   M                          -> matrix mode. Streams "M ff r1 r2 r3 r4 r5 r6 r7 r8 r9"
  *                                 ff = pins that are low with only the pull-ups on (nothing driven)
@@ -66,7 +67,9 @@
  *      yellow: joystick, +5 V through the resistors; blue: direct +5 V on the DE-9 (mouse); white: page connected;
  *      red: short, power removed. At start-up it blinks (twice the same count) to tell the saved type.
  * 1.8: yellow looked green on a real board (the green die is much brighter with the same 1 kOhm): in yellow the green
- *      is on 1 ms in 8 (Timer0 compare B, ~122 Hz). The green/blue swap (L 8, 1.7) is gone: the LED must be R K G B.
+ *      is on 1 ms in 8 (Timer0 compare B, ~122 Hz).
+ * 1.9: the green/blue swap saved by 1.7 is used again (1.8 ignored it: an R K B G LED showed blue for green); the page
+ *      no longer has the button. In yellow the dimmed pin is the one that really drives green.
  * 1.6: USB joystick and mouse (HID) while the serial port is closed; configuration in EEPROM.
  * 1.5: "K" (PS/2, pin change interrupt) and "U" (serial, Timer3 at 9600 Hz) modes for PC mice.
  *
@@ -92,21 +95,27 @@ uint8_t len = 0;
 unsigned long last = 0;
 
 const uint8_t LED_R = 14, LED_G = 15, LED_B = 16;
-volatile uint8_t ledNow = 255;
+const int EE_SWAP = 200;                 // EEPROM: 1 = green and blue swapped (R K B G LED)
+volatile uint8_t ledNow = 255, ledGbit = _BV(1);   // PORTB bit of the pin that drives green: PB1 = 15, PB2 = 16
 uint8_t ledBase = 0, ledN = 0, ledTest = 0;
-bool ledShort = false;
+bool ledSwap = false, ledShort = false;
 unsigned long ledT = 0, ledTestT = 0;
 
 void ledSet(uint8_t c) {
   if (c == ledNow) return;
   ledNow = c;
+  if (ledSwap) c = (c & 1) | (c & 2) << 1 | (c & 4) >> 1;
   digitalWrite(LED_R, c & 1 ? HIGH : LOW); digitalWrite(LED_G, c & 2 ? HIGH : LOW); digitalWrite(LED_B, c & 4 ? HIGH : LOW);
 }
 
-// yellow: green (pin 15 = PB1) only 1 ms in 8, or it hides the red
+// yellow: green only 1 ms in 8, or it hides the red
 ISR(TIMER0_COMPB_vect) {
   static uint8_t k;
-  if (ledNow == 3) { if (++k & 7) PORTB &= ~_BV(1); else PORTB |= _BV(1); }
+  if (ledNow == 3) { if (++k & 7) PORTB &= ~ledGbit; else PORTB |= ledGbit; }
+}
+
+void ledSwapSet(bool s) {
+  ledSwap = s; ledGbit = s ? _BV(2) : _BV(1); EEPROM.update(EE_SWAP, s ? 1 : 0); ledNow = 255;
 }
 
 void ledBlink(uint8_t c, uint8_t n) { ledBase = c; ledN = n; ledT = millis(); }
@@ -691,13 +700,14 @@ void gpStep(unsigned long now) {
 void command() {
   char *p = line + 1;
   switch (line[0]) {
-    case 'I': Serial.print(F("RFJOY 1.8\n")); break;
+    case 'I': Serial.print(F("RFJOY 1.9\n")); break;
     case 'Z': mode = IDLE; allInputs(); ledShort = false; break;
     case 'G': cfgReply(); break;
     case 'L': {
       uint8_t n = num(&p);
       if (n & 7) { ledTest = n & 7; ledTestT = millis(); }
-      Serial.print(F("L 0\n"));
+      if (n & 8) ledSwapSet(!ledSwap);
+      Serial.print(F("L ")); Serial.print(ledSwap ? '1' : '0'); Serial.print('\n');
       break;
     }
     case 'W': if (cfgParse(p)) { cfgReply(); ledCfg(); } else Serial.print(F("E\n")); break;
@@ -780,6 +790,7 @@ void setup() {
   digitalWrite(PW_G8, LOW);  digitalWrite(PW_G9, LOW);  pinMode(PW_G8, OUTPUT); pinMode(PW_G9, OUTPUT);
   allInputs();
   pinMode(LED_R, OUTPUT); pinMode(LED_G, OUTPUT); pinMode(LED_B, OUTPUT);
+  ledSwap = EEPROM.read(EE_SWAP) == 1; ledGbit = ledSwap ? _BV(2) : _BV(1);
   ledSet(0);
   OCR0B = 128; TIMSK0 |= _BV(OCIE0B);   // Timer0 runs millis(); compare B is free (pin 3 is not PWM here)
   cfgLoad();

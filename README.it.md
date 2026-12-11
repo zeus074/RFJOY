@@ -67,7 +67,7 @@ I lampeggi all'avvio dicono il tipo salvato:
 | 5 | | 3 tasti, autofire alimentato | Apple |
 | 6 | | | PS/2 |
 
-I piedini devono essere nell'ordine R K G B (controlla con i pulsanti di prova della pagina). Provato sul PCB 1.1: nella 1.7 il giallo sembrava verde, perché il verde è molto più luminoso; dalla 1.8, quando fa giallo, il verde resta acceso solo 1 ms su 8.
+I piedini vanno nell'ordine R K G B; esistono anche LED R K B G: il firmware può scambiare verde e blu (comando `L 8`, salvato). Provato sul PCB 1.1: nella 1.7 il giallo sembrava verde, perché il verde è molto più luminoso; dalla 1.8, quando fa giallo, il verde resta acceso solo 1 ms su 8.
 
 ### Adattatori
 
@@ -100,7 +100,7 @@ R14 (10 Ω): meglio una 1206 da 0,5 W.
 
 ## Installare il firmware
 
-Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.8.hex`](hex) con un programma AVR109,
+Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v1.9.hex`](hex) con un programma AVR109,
 o apri [`firmware/rfjoy`](firmware/rfjoy) nell'IDE di Arduino (scheda *Arduino Leonardo*).
 
 ## Protocollo
