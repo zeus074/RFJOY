@@ -67,7 +67,7 @@ The blinks at start-up tell the saved type:
 | 5 | | 3 buttons, powered autofire | Apple |
 | 6 | | | PS/2 |
 
-Pins go in R K G B order; R K B G LEDs exist too: the firmware can swap green and blue (`L 8` command, saved). Tested on PCB 1.1: in 1.7 yellow looked green, because the green die is much brighter; since 1.8 the green is on only 1 ms in 8 while showing yellow.
+Pins go in R K G B order; R K B G LEDs exist too: in that case cross the G and B legs (sleeve one), so the LED matches the silkscreen. Since firmware 2.0 there is no software swap. Tested on PCB 1.1: in 1.7 yellow looked green, because the green die is much brighter; since 1.8 the green is on only 1 ms in 8 while showing yellow.
 
 ### Adapters
 
@@ -100,7 +100,7 @@ R14 (10 Ω): a 0.5 W 1206 is recommended.
 
 ## Install the firmware
 
-From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v1.9.hex`](hex) with any AVR109 tool,
+From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v2.0.hex`](hex) with any AVR109 tool,
 or open [`firmware/rfjoy`](firmware/rfjoy) in the Arduino IDE (board *Arduino Leonardo*).
 
 Command-line build:
