@@ -82,8 +82,7 @@ I piedini vanno nell'ordine R K G B; esistono anche LED R K B G: dalla pagina sc
 
 <p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, sopra"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, sotto"></p>
 
-[`hardware/kicad`](hardware/kicad): progetto KiCad 10, 45 × 60 mm, due facce, [schema](hardware/kicad/schema.pdf), [componenti](hardware/kicad/bom.csv) e
-[gerber](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC senza errori. **La versione 1.1 (con il LED) è stata prodotta e funziona.** Prima di ordinare controlla:
+Il PCB è condiviso su **[PCBWay](https://www.pcbway.com/project/shareproject/RFJOY_Retro_joystick_and_mouse_tester_USB_gamepad_Pro_Micro_18a9b7a6.html)**: gerber, progetto KiCad 10, schema e componenti. 45 × 60 mm, due facce. DRC senza errori. **La versione 1.1 (con il LED) è stata prodotta e funziona.** Prima di ordinare controlla:
 
 - il DB9: maschio, ad angolo, 2,84 mm tra le file;
 - il Pro Micro: 15,24 mm tra le file, USB a filo del bordo;

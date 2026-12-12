@@ -82,8 +82,7 @@ Pins go in R K G B order; R K B G LEDs exist too: pick «LED R K G B» or «LED 
 
 <p align="center"><img src="docs/images/pcb-top.png" width="330" alt="PCB, top"> <img src="docs/images/pcb-bottom.png" width="330" alt="PCB, bottom"></p>
 
-[`hardware/kicad`](hardware/kicad): KiCad 10 project, 45 × 60 mm, two layers, [schematic](hardware/kicad/schema.pdf), [BOM](hardware/kicad/bom.csv) and
-[gerbers](hardware/kicad/gerber-tester-joystick-mouse.zip). DRC clean. **Version 1.1 (with the LED) has been manufactured and works.** Before ordering, check:
+The PCB is shared on **[PCBWay](https://www.pcbway.com/project/shareproject/RFJOY_Retro_joystick_and_mouse_tester_USB_gamepad_Pro_Micro_18a9b7a6.html)**: gerbers, KiCad 10 project, schematic and BOM. 45 × 60 mm, two layers. DRC clean. **Version 1.1 (with the LED) has been manufactured and works.** Before ordering, check:
 
 - the DB9: male, right angle, 2.84 mm between the rows;
 - the Pro Micro: 15.24 mm between the pin rows, USB flush with the board edge;

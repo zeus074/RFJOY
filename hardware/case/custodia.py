@@ -44,6 +44,7 @@ def make(zoccolo):
     lid = lid.cut(cq.Workplane('XY').workplane(offset=z1 - 0.5).center(PX / 2, 18).text('RetroFixer.it', 4.5, 1, combine=False))
     return base, lid
 
+# scheda.step: modello 3D della scheda, nel progetto KiCad su PCBWay (va messo in ../kicad)
 board = cq.importers.importStep('../kicad/scheda.step').translate((0, PY, 0))
 for name, z in (('basso', False), ('zoccolo', True)):
     base, lid = make(z)
