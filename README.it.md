@@ -97,6 +97,8 @@ R14 (10 Ω): meglio una 1206 da 0,5 W.
 [`hardware/case`](hardware/case): STEP (modificabile in Fusion 360), STL e sorgente CadQuery. Due versioni: **basso** (Pro Micro saldato sui suoi pin) e
 **zoccolo** (Pro Micro su strip femmina da 8,5 mm). Quattro viti autofilettanti M3 × 10 o M3 × 12 da sotto. La prima stampa (versione zoccolo) ha mostrato che il Pro Micro sporge circa 1 mm dal bordo del PCB e non entrava nella parete lato USB: ora la parete interna è 3,2 mm più indietro (la custodia è più lunga di 3,2 mm). Questa versione è stata **stampata e provata nella versione basso**: la scheda entra e chiude bene.
 
+[`custodia-basso.3mf`](hardware/case/custodia-basso.3mf) è il progetto Bambu Studio della versione basso così come l'ho stampata, multicolore su una stampante Bambu Lab: aprilo in Bambu Studio (o OrcaSlicer) e controlla i filamenti prima di fare lo slicing.
+
 ## Installare il firmware
 
 Dalla [pagina del tester](https://retrofixer.it/tester-joystick-mouse/), sezione *Firmware*, con un clic. Oppure carica [`hex/rfjoy-v2.1.hex`](hex) con un programma AVR109,

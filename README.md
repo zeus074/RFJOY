@@ -97,6 +97,8 @@ R14 (10 Ω): a 0.5 W 1206 is recommended.
 [`hardware/case`](hardware/case): STEP (editable in Fusion 360), STL and the CadQuery source. Two versions: **basso** (Pro Micro soldered on its pin headers) and
 **zoccolo** (Pro Micro on female headers, 8.5 mm). Four M3 × 10 or M3 × 12 self-tapping screws from below. The first print (zoccolo version) showed that the Pro Micro sticks out about 1 mm past the PCB edge and did not fit past the USB-side wall: the inner wall is now 3.2 mm further back (the case is 3.2 mm longer). This version has been **printed and tested in the basso version**: the board fits and the case closes well.
 
+[`custodia-basso.3mf`](hardware/case/custodia-basso.3mf) is the Bambu Studio project of the basso version as I printed it, multicolour on a Bambu Lab printer: open it in Bambu Studio (or OrcaSlicer) and check the filaments before slicing.
+
 ## Install the firmware
 
 From the [tester page](https://retrofixer.it/en/tester-joystick-mouse/), *Firmware* section, with one click. Or upload [`hex/rfjoy-v2.1.hex`](hex) with any AVR109 tool,
